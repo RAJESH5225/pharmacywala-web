@@ -1,61 +1,112 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Building2,
+  ClipboardList,
+  FileSpreadsheet,
+  LayoutDashboard,
+  Lock,
   LogOut,
+  Package,
   RotateCcw,
-  Store,
   Truck,
+  Users,
 } from "lucide-react";
 import { usePortal } from "@/lib/portal-store";
+import { UserRole } from "@/lib/types";
 
 interface PortalShellProps {
   title: string;
   subtitle: string;
+  allowedRoles: UserRole[];
   children: React.ReactNode;
 }
 
-const NAV_ITEMS = [
-  { href: "/admin", label: "Owner (/admin)", icon: Building2 },
-  { href: "/store", label: "Store (/store)", icon: Store },
-  { href: "/delivery", label: "Delivery (/delivery)", icon: Truck },
-];
+interface NavItem {
+  href: string;
+  label: string;
+  icon: typeof Building2;
+}
 
-/** Shared responsive navigation shell for Owner, Store Manager, and Delivery portals. */
-export function PortalShell({ title, subtitle, children }: PortalShellProps) {
+const ROLE_NAV: Record<UserRole, NavItem[]> = {
+  owner: [
+    { href: "/admin", label: "Dashboard", icon: Building2 },
+    { href: "/admin/inventory", label: "Manage Inventory", icon: Package },
+    { href: "/admin/staff", label: "Staff & Passwords", icon: Users },
+    { href: "/admin/audit", label: "Audit & Logs", icon: FileSpreadsheet },
+  ],
+  store_manager: [
+    { href: "/store", label: "Shop Dashboard", icon: LayoutDashboard },
+    { href: "/store/orders", label: "Orders", icon: ClipboardList },
+    { href: "/store/inventory", label: "Manage Inventory", icon: Package },
+    { href: "/store/riders", label: "Delivery Team", icon: Truck },
+  ],
+  delivery: [{ href: "/delivery", label: "My Deliveries", icon: Truck }],
+};
+
+function getHomeForRole(role: UserRole): string {
+  if (role === "owner") return "/admin";
+  if (role === "store_manager") return "/store";
+  return "/delivery";
+}
+
+/** Shared navigation shell enforcing strict per-account authentication and role-isolated menus. */
+export function PortalShell({
+  title,
+  subtitle,
+  allowedRoles,
+  children,
+}: PortalShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { session, logout, resetDemoData } = usePortal();
+  const { session, hydrated, logout, resetDemoData } = usePortal();
+
+  useEffect(() => {
+    if (hydrated && !session) {
+      router.replace("/login");
+    }
+  }, [hydrated, session, router]);
 
   const handleLogout = () => {
     logout();
-    router.push("/login");
+    router.replace("/login");
   };
 
+  if (!hydrated || !session) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF5DC] text-sm text-[#716957]">
+        Checking account session...
+      </div>
+    );
+  }
+
+  const isForbidden = !allowedRoles.includes(session.role);
+  const navItems = ROLE_NAV[session.role];
+
   return (
-    <div className="min-h-screen bg-[#F5F6F8] flex flex-col">
-      <header className="sticky top-0 z-30 bg-white border-b border-gray-200">
+    <div className="min-h-screen bg-[#FAF5DC] text-[#302B20] flex flex-col">
+      <header className="sticky top-0 z-30 bg-[#FFFDF5] border-b border-[#EAE1C5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
-              href="/login"
-              className="h-10 w-10 rounded-2xl bg-[#009DE0] text-white flex items-center justify-center font-bold text-sm shrink-0"
+              href={getHomeForRole(session.role)}
+              className="h-10 w-10 rounded-2xl bg-[#B88A32] text-white flex items-center justify-center font-bold text-sm shrink-0"
             >
               PW
             </Link>
             <div>
-              <h1 className="text-base sm:text-lg font-bold text-[#181920] leading-tight">
+              <h1 className="text-base sm:text-lg font-bold text-[#302B20] leading-tight">
                 {title}
               </h1>
-              <p className="text-xs text-slate-500">{subtitle}</p>
+              <p className="text-xs text-[#716957]">{subtitle}</p>
             </div>
           </div>
 
-          <nav className="flex items-center gap-1.5 bg-[#F5F4F0] p-1 rounded-2xl">
-            {NAV_ITEMS.map((item) => {
+          <nav className="flex items-center gap-1.5 bg-[#FAF5DC] border border-[#EAE1C5] p-1 rounded-2xl">
+            {navItems.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;
               return (
@@ -64,43 +115,38 @@ export function PortalShell({ title, subtitle, children }: PortalShellProps) {
                   href={item.href}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                     active
-                      ? "bg-[#181920] text-white"
-                      : "text-slate-600 hover:text-[#181920]"
+                      ? "bg-[#B88A32] text-white"
+                      : "text-[#716957] hover:text-[#302B20]"
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{item.label}</span>
-                  <span className="sm:hidden">
-                    {item.label.split(" ")[0]}
-                  </span>
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
           </nav>
 
           <div className="flex items-center gap-2">
-            {session && (
-              <div className="hidden md:flex flex-col items-end mr-1">
-                <span className="text-xs font-semibold text-[#181920]">
-                  {session.name}
-                </span>
-                <span className="text-[11px] text-slate-500">
-                  {session.email}
-                </span>
-              </div>
-            )}
+            <div className="hidden md:flex flex-col items-end mr-1">
+              <span className="text-xs font-semibold text-[#302B20]">
+                {session.name}
+              </span>
+              <span className="text-[11px] text-[#716957] capitalize">
+                {session.role.replace("_", " ")} · {session.email}
+              </span>
+            </div>
             <button
               type="button"
               onClick={resetDemoData}
               title="Reset demo data"
-              className="p-2 rounded-full bg-[#F5F4F0] hover:bg-gray-200 text-slate-700 transition cursor-pointer"
+              className="p-2 rounded-full bg-[#FAF5DC] border border-[#EAE1C5] text-[#302B20] hover:bg-[#EAE1C5] transition cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={handleLogout}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#F5F4F0] hover:bg-[#DAD1FF] text-xs font-semibold text-[#181920] transition cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#FAF5DC] border border-[#EAE1C5] hover:bg-[#B88A32] hover:text-white text-xs font-semibold text-[#302B20] transition cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
@@ -110,7 +156,28 @@ export function PortalShell({ title, subtitle, children }: PortalShellProps) {
       </header>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
-        {children}
+        {isForbidden ? (
+          <div className="max-w-md mx-auto mt-12 bg-[#FFFDF5] rounded-3xl border border-[#EAE1C5] p-8 text-center space-y-4">
+            <div className="h-12 w-12 rounded-2xl bg-[#FAF5DC] border border-[#EAE1C5] text-[#B88A32] flex items-center justify-center mx-auto">
+              <Lock className="w-6 h-6" />
+            </div>
+            <h2 className="text-lg font-bold text-[#302B20]">
+              Access Restricted
+            </h2>
+            <p className="text-sm text-[#716957]">
+              Your account ({session.role.replace("_", " ")}) can only access
+              its own portal.
+            </p>
+            <Link
+              href={getHomeForRole(session.role)}
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#B88A32] text-white text-sm font-semibold"
+            >
+              Go to My Account
+            </Link>
+          </div>
+        ) : (
+          children
+        )}
       </main>
     </div>
   );

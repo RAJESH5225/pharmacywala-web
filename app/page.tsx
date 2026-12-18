@@ -20,7 +20,7 @@ export default function HomePage() {
   }, [hydrated, session, router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F5F6F8] text-sm text-slate-500">
+    <div className="min-h-screen flex items-center justify-center bg-[#FAF5DC] text-sm text-[#716957]">
       Loading PharmacyWala Portal...
     </div>
   );

@@ -144,9 +144,9 @@ export default function AdminInventoryPage() {
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             {activeTab !== "purchases" && (
-              <div className="relative">
+              <div className="relative w-full sm:w-52">
                 <Search className="w-4 h-4 text-[#716957] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
@@ -157,7 +157,7 @@ export default function AdminInventoryPage() {
                       ? "Search name, salt or category..."
                       : "Search lab test..."
                   }
-                  className="pl-9 pr-3 py-2 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-xs text-[#302B20] w-52 focus:outline-none focus:ring-2 focus:ring-[#B88A32] focus:bg-[#FFFDF5]"
+                  className="pl-9 pr-3 py-2 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-xs text-[#302B20] w-full focus:outline-none focus:ring-2 focus:ring-[#B88A32] focus:bg-[#FFFDF5]"
                 />
               </div>
             )}
@@ -216,7 +216,111 @@ export default function AdminInventoryPage() {
         </div>
 
         {activeTab === "medicines" ? (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Card View */}
+            <div className="md:hidden space-y-3">
+              {filteredMedicines.map((med) => {
+                const selling = getSellingPrice(med.mrp, med.discountPercent);
+                const exp = getExpiryStatus(med.expiryDate);
+                return (
+                  <div
+                    key={med.id}
+                    className="rounded-2xl bg-[#FAF5DC]/50 border border-[#EAE1C5] p-3.5 space-y-3"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      {med.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={med.imageUrl}
+                          alt={med.name}
+                          className="h-11 w-11 rounded-xl object-cover border border-[#EAE1C5] shrink-0"
+                        />
+                      ) : (
+                        <div className="h-11 w-11 rounded-xl bg-[#FFFDF5] border border-[#EAE1C5] flex items-center justify-center shrink-0">
+                          <Pill className="w-4 h-4 text-[#B88A32]" />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-bold text-sm text-[#302B20]">
+                            {med.name}
+                          </span>
+                          {med.rxRequired && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#FFFDF5] border border-[#B88A32]/40 text-[10px] font-bold text-[#302B20]">
+                              Rx
+                            </span>
+                          )}
+                          <span
+                            className={`px-1.5 py-0.5 rounded border text-[10px] font-semibold ${exp.badgeClass}`}
+                          >
+                            {exp.label}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#716957]">
+                          Salt: {med.salt}
+                        </p>
+                        <p className="text-xs font-bold text-[#302B20] mt-0.5">
+                          ₹{selling}{" "}
+                          <span className="line-through font-normal text-[#716957]">
+                            ₹{med.mrp}
+                          </span>{" "}
+                          <span className="text-[#B88A32]">
+                            ({med.discountPercent}% OFF)
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      {stores.map((s) => {
+                        const qty = med.stockByStore[s.id] ?? 0;
+                        const isLow = qty <= med.lowStockThreshold;
+                        return (
+                          <div
+                            key={s.id}
+                            className={`rounded-xl px-2.5 py-1.5 border flex items-center justify-between ${
+                              isLow
+                                ? "bg-amber-50 border-amber-300 text-amber-900"
+                                : "bg-[#FFFDF5] border-[#EAE1C5] text-[#302B20]"
+                            }`}
+                          >
+                            <span className="text-[11px] font-semibold truncate mr-1">
+                              {s.name.replace("PharmacyWala ", "")}
+                            </span>
+                            <div className="inline-flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateMedicineStock(med.id, s.id, qty - 5)
+                                }
+                                className="p-1 rounded bg-[#FAF5DC] cursor-pointer"
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="w-6 text-center text-xs font-bold tabular-nums">
+                                {qty}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateMedicineStock(med.id, s.id, qty + 5)
+                                }
+                                className="p-1 rounded bg-[#FAF5DC] cursor-pointer"
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#EAE1C5] text-[11px] font-semibold text-[#716957] uppercase tracking-wider">
@@ -339,7 +443,8 @@ export default function AdminInventoryPage() {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         ) : activeTab === "labs" ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">

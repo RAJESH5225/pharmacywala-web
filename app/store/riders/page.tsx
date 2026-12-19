@@ -195,7 +195,7 @@ export default function StoreRidersPage() {
                   </button>
                 </div>
 
-                <div className="bg-[#FAF5DC]/70 border border-[#EAE1C5] rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                <div className="bg-[#FAF5DC]/70 border border-[#EAE1C5] rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2">
                     <KeyRound className="w-3.5 h-3.5 text-[#B88A32]" />
                     <span className="text-[#716957]">Password:</span>

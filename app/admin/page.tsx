@@ -134,7 +134,7 @@ export default function AdminDashboardPage() {
       allowedRoles={["owner"]}
     >
       {/* Top KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <div className="bg-[#FFFDF5] rounded-2xl border border-[#EAE1C5] p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-[#716957]">
@@ -238,7 +238,7 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-4 sm:grid-cols-7 gap-3 items-end h-40 pt-4">
+        <div className="grid grid-cols-7 gap-1.5 sm:gap-3 items-end h-40 pt-4">
           {activeSalesSeries.map((pt) => {
             const total = pt.razorpay + pt.cod;
             const heightPct = Math.max(12, Math.round((total / periodTotals.maxVal) * 100));
@@ -246,14 +246,14 @@ export default function AdminDashboardPage() {
             return (
               <div
                 key={pt.label}
-                className="flex flex-col items-center gap-1.5 h-full justify-end"
+                className="flex flex-col items-center gap-1.5 h-full justify-end min-w-0"
               >
-                <span className="text-[10px] font-bold text-[#302B20] tabular-nums">
+                <span className="text-[9px] sm:text-[10px] font-bold text-[#302B20] tabular-nums truncate">
                   ₹{Math.round(total / 1000)}k
                 </span>
                 <div
                   style={{ height: `${heightPct}%` }}
-                  className="w-full max-w-[44px] rounded-xl overflow-hidden border border-[#EAE1C5] flex flex-col justify-end bg-[#EAE1C5]"
+                  className="w-full max-w-[44px] rounded-lg sm:rounded-xl overflow-hidden border border-[#EAE1C5] flex flex-col justify-end bg-[#EAE1C5]"
                   title={`${pt.label}: ₹${total.toLocaleString("en-IN")} (${pt.orders} orders)`}
                 >
                   <div
@@ -261,7 +261,7 @@ export default function AdminDashboardPage() {
                     className="w-full bg-[#B88A32]"
                   />
                 </div>
-                <span className="text-[11px] font-semibold text-[#716957]">
+                <span className="text-[10px] sm:text-[11px] font-semibold text-[#716957] truncate max-w-full">
                   {pt.label}
                 </span>
               </div>

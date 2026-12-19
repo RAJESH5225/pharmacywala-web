@@ -124,7 +124,7 @@ export default function AdminStaffPage() {
       )}
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-1.5 bg-[#FFFDF5] border border-[#EAE1C5] p-1 rounded-2xl w-fit mb-4">
+      <div className="flex items-center gap-1.5 bg-[#FFFDF5] border border-[#EAE1C5] p-1 rounded-2xl w-full sm:w-fit overflow-x-auto mb-4">
         {[
           { id: "all", label: "All Staff" },
           { id: "store_manager", label: "Store Managers (5)" },
@@ -193,7 +193,7 @@ export default function AdminStaffPage() {
                 </button>
               </div>
 
-              <div className="bg-[#FAF5DC]/70 border border-[#EAE1C5] rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+              <div className="bg-[#FAF5DC]/70 border border-[#EAE1C5] rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2">
                   <KeyRound className="w-3.5 h-3.5 text-[#B88A32]" />
                   <span className="text-[#716957]">Password:</span>

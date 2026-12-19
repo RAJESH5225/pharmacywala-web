@@ -56,8 +56,8 @@ export default function StoreInventoryPage() {
       allowedRoles={["store_manager", "owner"]}
     >
       <div className="bg-[#FFFDF5] rounded-3xl border border-[#EAE1C5] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div className="relative flex-1 min-w-[220px] max-w-md">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div className="relative w-full sm:max-w-md">
             <Search className="w-4 h-4 text-[#716957] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -122,7 +122,7 @@ export default function StoreInventoryPage() {
             return (
               <div
                 key={med.id}
-                className="py-4 flex flex-wrap items-center justify-between gap-4"
+                className="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4"
               >
                 <div className="flex items-start gap-3 min-w-0 flex-1">
                   {med.imageUrl ? (
@@ -177,7 +177,7 @@ export default function StoreInventoryPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center justify-end sm:justify-start gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() =>

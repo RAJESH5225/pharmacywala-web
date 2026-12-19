@@ -79,7 +79,7 @@ export default function StoreDashboardPage() {
       </div>
 
       {/* Store KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <div className="bg-[#FFFDF5] rounded-2xl border border-[#EAE1C5] p-4">
           <span className="text-xs text-[#716957] flex items-center gap-1.5">
             <ShoppingBag className="w-4 h-4 text-[#B88A32]" /> Today&apos;s Orders

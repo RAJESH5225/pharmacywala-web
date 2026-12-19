@@ -65,7 +65,7 @@ export default function StoreOrdersPage() {
           Order Queue ({filteredOrders.length})
         </h2>
 
-        <div className="flex items-center gap-1.5 bg-[#FFFDF5] border border-[#EAE1C5] p-1 rounded-2xl">
+        <div className="flex items-center gap-1.5 bg-[#FFFDF5] border border-[#EAE1C5] p-1 rounded-2xl w-full sm:w-auto overflow-x-auto">
           {[
             { id: "all", label: "All Orders" },
             { id: "rx", label: "Pending Rx" },
@@ -262,14 +262,14 @@ export default function StoreOrdersPage() {
 
                   {order.status !== "cancelled" &&
                     order.status !== "delivered" && (
-                      <div className="flex items-center gap-1.5">
-                        <UserCheck className="w-3.5 h-3.5 text-[#716957]" />
+                      <div className="flex items-center gap-1.5 w-full sm:w-auto">
+                        <UserCheck className="w-3.5 h-3.5 text-[#716957] shrink-0" />
                         <select
                           value={order.assignedRiderId ?? ""}
                           onChange={(e) =>
                             assignRider(order.id, e.target.value)
                           }
-                          className="text-xs px-2.5 py-1.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC] text-[#302B20] cursor-pointer"
+                          className="w-full sm:w-auto text-xs px-2.5 py-1.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC] text-[#302B20] cursor-pointer"
                         >
                           <option value="">Assign Rider...</option>
                           {riders.map((r) => (

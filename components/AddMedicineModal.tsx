@@ -95,13 +95,13 @@ export function AddMedicineModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-[#FFFDF5] rounded-3xl max-w-lg w-full p-6 border border-[#EAE1C5] my-auto">
+      <div className="bg-[#FDFDFC] rounded-3xl max-w-lg w-full p-6 border border-[#EAE5D8] my-auto">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="font-bold text-base text-[#302B20]">
+            <h3 className="font-bold text-base text-[#1B1A18]">
               Add Medicine to Catalogue
             </h3>
-            <p className="text-xs text-[#716957]">
+            <p className="text-xs text-[#6E6A63]">
               {targetStore
                 ? `Adding stock for ${targetStore.name} (${targetStore.code})`
                 : "Adds to master catalogue with initial stock for all 5 stores"}
@@ -110,7 +110,7 @@ export function AddMedicineModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full bg-[#FAF5DC] border border-[#EAE1C5] text-[#302B20] cursor-pointer"
+            className="p-1.5 rounded-full bg-[#FAF5DC] border border-[#EAE5D8] text-[#1B1A18] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -118,8 +118,8 @@ export function AddMedicineModal({
 
         <form onSubmit={handleSubmit} className="space-y-3 text-sm">
           {/* Photo Upload + Preview */}
-          <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#FAF5DC] border border-[#EAE1C5]">
-            <div className="h-16 w-16 rounded-xl bg-[#FFFDF5] border border-[#EAE1C5] flex items-center justify-center overflow-hidden shrink-0">
+          <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8]">
+            <div className="h-16 w-16 rounded-xl bg-[#FDFDFC] border border-[#EAE5D8] flex items-center justify-center overflow-hidden shrink-0">
               {imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -128,11 +128,11 @@ export function AddMedicineModal({
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <ImagePlus className="w-6 h-6 text-[#716957]" />
+                <ImagePlus className="w-6 h-6 text-[#6E6A63]" />
               )}
             </div>
             <div className="flex-1 space-y-1.5">
-              <label className="inline-block px-3 py-1.5 rounded-lg bg-[#B88A32] text-white text-xs font-semibold cursor-pointer">
+              <label className="inline-block px-3 py-1.5 rounded-lg bg-[#1B1A18] text-white text-xs font-semibold cursor-pointer">
                 Upload Medicine Photo
                 <input
                   type="file"
@@ -146,7 +146,7 @@ export function AddMedicineModal({
                 placeholder="Or paste image URL (optional)"
                 value={imageUrl.startsWith("data:") ? "" : imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
-                className="w-full px-2.5 py-1 rounded-lg border border-[#EAE1C5] bg-[#FFFDF5] text-xs text-[#302B20]"
+                className="w-full px-2.5 py-1 rounded-lg border border-[#EAE5D8] bg-[#FDFDFC] text-xs text-[#1B1A18]"
               />
             </div>
           </div>
@@ -156,7 +156,7 @@ export function AddMedicineModal({
             placeholder="Medicine Name (e.g. Crocin Advance 500mg)"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
           />
 
           <input
@@ -164,7 +164,7 @@ export function AddMedicineModal({
             placeholder="Salt / Composition Details (e.g. Paracetamol IP 500mg + Caffeine 30mg)"
             value={salt}
             onChange={(e) => setSalt(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
           />
 
           <textarea
@@ -172,7 +172,7 @@ export function AddMedicineModal({
             placeholder="Medicine Description (usage, indications, dosage notes)..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-3.5 py-2 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-xs text-[#302B20]"
+            className="w-full px-3.5 py-2 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-xs text-[#1B1A18]"
           />
 
           <div className="grid grid-cols-2 gap-2.5">
@@ -181,7 +181,7 @@ export function AddMedicineModal({
               onChange={(e) =>
                 setCategory(e.target.value as MedicineCategory)
               }
-              className="px-3 py-2.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+              className="px-3 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
             >
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -193,7 +193,7 @@ export function AddMedicineModal({
               placeholder="Pack Unit (e.g. Strip of 10)"
               value={unit}
               onChange={(e) => setUnit(e.target.value)}
-              className="px-3 py-2.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+              className="px-3 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
             />
           </div>
 
@@ -204,7 +204,7 @@ export function AddMedicineModal({
               placeholder="MRP ₹"
               value={mrp}
               onChange={(e) => setMrp(e.target.value)}
-              className="px-3 py-2.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+              className="px-3 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
             />
             <input
               type="number"
@@ -213,7 +213,7 @@ export function AddMedicineModal({
               placeholder="Disc %"
               value={discount}
               onChange={(e) => setDiscount(e.target.value)}
-              className="px-3 py-2.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+              className="px-3 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
             />
             <input
               type="number"
@@ -221,23 +221,23 @@ export function AddMedicineModal({
               placeholder="Init Stock"
               value={initialStock}
               onChange={(e) => setInitialStock(e.target.value)}
-              className="px-3 py-2.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+              className="px-3 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
             />
           </div>
 
           <div className="flex items-center justify-between gap-3">
             <div className="flex-1">
-              <label className="block text-xs text-[#716957] mb-1">
+              <label className="block text-xs text-[#6E6A63] mb-1">
                 Expiry Date
               </label>
               <input
                 type="date"
                 value={expiry}
                 onChange={(e) => setExpiry(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
               />
             </div>
-            <label className="flex items-center gap-2 text-xs font-medium text-[#302B20] pt-5">
+            <label className="flex items-center gap-2 text-xs font-medium text-[#1B1A18] pt-5">
               <input
                 type="checkbox"
                 checked={rxRequired}
@@ -249,7 +249,7 @@ export function AddMedicineModal({
 
           <button
             type="submit"
-            className="w-full py-3 rounded-xl bg-[#B88A32] text-white font-semibold hover:opacity-95 cursor-pointer"
+            className="w-full py-3 rounded-xl bg-[#1B1A18] text-white font-semibold hover:opacity-95 cursor-pointer"
           >
             {targetStore
               ? `Add Medicine to ${targetStore.name}`

@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-[#FAF5DC] text-[#302B20]"
+        className="min-h-full flex flex-col bg-[#FAF5DC] text-[#1B1A18]"
       >
         <PortalProvider>{children}</PortalProvider>
       </body>

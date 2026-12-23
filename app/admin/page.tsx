@@ -21,6 +21,19 @@ import { getExpiryStatus } from "@/lib/expiry";
 import { SALES_SERIES } from "@/lib/mock-data";
 import { usePortal } from "@/lib/portal-store";
 
+function buildSmoothPath(pts: { x: number; y: number }[]): string {
+  if (pts.length === 0) return "";
+  if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+  let d = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i];
+    const p1 = pts[i + 1];
+    const midX = (p0.x + p1.x) / 2;
+    d += ` C ${midX} ${p0.y}, ${midX} ${p1.y}, ${p1.x} ${p1.y}`;
+  }
+  return d;
+}
+
 export default function AdminDashboardPage() {
   const {
     stores,
@@ -38,6 +51,7 @@ export default function AdminDashboardPage() {
   const [salesPeriod, setSalesPeriod] = useState<"daily" | "weekly" | "monthly">(
     "daily"
   );
+  const [selectedBarIdx, setSelectedBarIdx] = useState<number | null>(null);
   const [showAddStoreModal, setShowAddStoreModal] = useState(false);
   const [storeName, setStoreName] = useState("");
   const [storeCode, setStoreCode] = useState("");
@@ -94,7 +108,11 @@ export default function AdminDashboardPage() {
     let expiringAlerts = 0;
     for (const med of medicines) {
       const exp = getExpiryStatus(med.expiryDate);
-      if (exp.severity === "expired" || exp.severity === "critical" || exp.severity === "warning") {
+      if (
+        exp.severity === "expired" ||
+        exp.severity === "critical" ||
+        exp.severity === "warning"
+      ) {
         expiringAlerts++;
       }
       for (const store of stores) {
@@ -135,101 +153,103 @@ export default function AdminDashboardPage() {
     >
       {/* Top KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <div className="bg-[#FFFDF5] rounded-2xl border border-[#EAE1C5] p-4">
+        <div className="bg-[#FDFDFC] rounded-2xl border border-[#EAE5D8] p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-medium text-[#716957]">
+            <span className="text-xs font-medium text-[#6E6A63]">
               Combined Revenue (5 Stores)
             </span>
-            <span className="h-8 w-8 rounded-full bg-[#FAF5DC] border border-[#EAE1C5] flex items-center justify-center">
-              <IndianRupee className="w-4 h-4 text-[#B88A32]" />
+            <span className="h-8 w-8 rounded-full bg-[#FAF5DC] border border-[#EAE5D8] flex items-center justify-center">
+              <IndianRupee className="w-4 h-4 text-[#1B1A18]" />
             </span>
           </div>
-          <p className="text-2xl font-bold text-[#302B20]">
+          <p className="text-2xl font-bold text-[#1B1A18]">
             ₹{stats.totalRevenue.toLocaleString("en-IN")}
           </p>
-          <p className="text-[11px] text-[#B88A32] font-semibold mt-1">
+          <p className="text-[11px] text-[#88E2B4] font-semibold mt-1">
             Jaipur Operations Today
           </p>
         </div>
 
-        <div className="bg-[#FFFDF5] rounded-2xl border border-[#EAE1C5] p-4">
+        <div className="bg-[#FDFDFC] rounded-2xl border border-[#EAE5D8] p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-medium text-[#716957]">
+            <span className="text-xs font-medium text-[#6E6A63]">
               Orders (Active / Total)
             </span>
-            <span className="h-8 w-8 rounded-full bg-[#FAF5DC] border border-[#EAE1C5] flex items-center justify-center">
-              <ShoppingBag className="w-4 h-4 text-[#B88A32]" />
+            <span className="h-8 w-8 rounded-full bg-[#FAF5DC] border border-[#EAE5D8] flex items-center justify-center">
+              <ShoppingBag className="w-4 h-4 text-[#1B1A18]" />
             </span>
           </div>
-          <p className="text-2xl font-bold text-[#302B20]">
+          <p className="text-2xl font-bold text-[#1B1A18]">
             {stats.activeOrders} / {stats.totalOrders}
           </p>
-          <p className="text-[11px] text-[#716957] mt-1">
+          <p className="text-[11px] text-[#6E6A63] mt-1">
             {stats.razorpayOrders} Razorpay · {stats.codOrders} COD
           </p>
         </div>
 
-        <div className="bg-[#FFFDF5] rounded-2xl border border-[#EAE1C5] p-4">
+        <div className="bg-[#FDFDFC] rounded-2xl border border-[#EAE5D8] p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-medium text-[#716957]">
+            <span className="text-xs font-medium text-[#6E6A63]">
               Low-Stock Alerts
             </span>
-            <span className="h-8 w-8 rounded-full bg-[#FAF5DC] border border-[#EAE1C5] flex items-center justify-center">
-              <AlertTriangle className="w-4 h-4 text-[#B88A32]" />
+            <span className="h-8 w-8 rounded-full bg-[#E6A23C]/15 border border-[#E6A23C]/30 flex items-center justify-center">
+              <AlertTriangle className="w-4 h-4 text-[#E6A23C]" />
             </span>
           </div>
-          <p className="text-2xl font-bold text-[#302B20]">
+          <p className="text-2xl font-bold text-[#1B1A18]">
             {stats.lowStockAlerts}
           </p>
-          <p className="text-[11px] text-[#B88A32] font-semibold mt-1">
+          <p className="text-[11px] text-[#E6A23C] font-semibold mt-1">
             Across PW-BLR-01 to 05
           </p>
         </div>
 
-        <div className="bg-[#FFFDF5] rounded-2xl border border-[#EAE1C5] p-4">
+        <div className="bg-[#FDFDFC] rounded-2xl border border-[#EAE5D8] p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-medium text-[#716957]">
+            <span className="text-xs font-medium text-[#6E6A63]">
               Expiry &amp; Catalogue
             </span>
-            <span className="h-8 w-8 rounded-full bg-[#FAF5DC] border border-[#EAE1C5] flex items-center justify-center">
-              <Clock className="w-4 h-4 text-[#B88A32]" />
+            <span className="h-8 w-8 rounded-full bg-[#DC5555]/15 border border-[#DC5555]/30 flex items-center justify-center">
+              <Clock className="w-4 h-4 text-[#DC5555]" />
             </span>
           </div>
-          <p className="text-2xl font-bold text-[#302B20]">
+          <p className="text-2xl font-bold text-[#1B1A18]">
             {stats.expiringAlerts} Expiring
           </p>
-          <p className="text-[11px] text-[#716957] mt-1">
+          <p className="text-[11px] text-[#6E6A63] mt-1">
             {medicines.length} meds · {labTests.length} lab tests
           </p>
         </div>
       </div>
 
       {/* Sales Analytics: Daily / Weekly / Monthly */}
-      <section className="bg-[#FFFDF5] rounded-3xl border border-[#EAE1C5] p-5 mb-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <section className="bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-5 sm:p-6 mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
-            <h2 className="text-sm font-bold text-[#302B20] flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-[#B88A32]" />
+            <h2 className="text-base font-bold text-[#1B1A18] flex items-center gap-2">
+              <span className="h-8 w-8 rounded-xl bg-[#FAF5DC] border border-[#EAE5D8] flex items-center justify-center">
+                <BarChart3 className="w-4 h-4 text-[#1B1A18]" />
+              </span>
               Sales Analytics (All 5 Stores)
             </h2>
-            <p className="text-xs text-[#716957]">
-              Total: ₹{periodTotals.total.toLocaleString("en-IN")} ·{" "}
-              {periodTotals.ordersCount.toLocaleString("en-IN")} orders (Razorpay
-              ₹{periodTotals.razorpay.toLocaleString("en-IN")} vs COD ₹
-              {periodTotals.cod.toLocaleString("en-IN")})
+            <p className="text-xs text-[#6E6A63] mt-0.5">
+              Tap or hover any point to inspect Razorpay vs COD breakdown
             </p>
           </div>
 
-          <div className="flex items-center gap-1 bg-[#FAF5DC] border border-[#EAE1C5] p-1 rounded-2xl">
+          <div className="flex items-center gap-1 bg-[#FAF5DC] border border-[#EAE5D8] p-1 rounded-2xl">
             {(["daily", "weekly", "monthly"] as const).map((period) => (
               <button
                 key={period}
                 type="button"
-                onClick={() => setSalesPeriod(period)}
+                onClick={() => {
+                  setSalesPeriod(period);
+                  setSelectedBarIdx(null);
+                }}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold capitalize cursor-pointer transition ${
                   salesPeriod === period
-                    ? "bg-[#B88A32] text-white"
-                    : "text-[#716957] hover:text-[#302B20]"
+                    ? "bg-[#1B1A18] text-white"
+                    : "text-[#6E6A63] hover:text-[#1B1A18]"
                 }`}
               >
                 {period}
@@ -238,46 +258,325 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5 sm:gap-3 items-end h-40 pt-4">
-          {activeSalesSeries.map((pt) => {
-            const total = pt.razorpay + pt.cod;
-            const heightPct = Math.max(12, Math.round((total / periodTotals.maxVal) * 100));
-            const rzpPct = Math.round((pt.razorpay / total) * 100);
-            return (
-              <div
-                key={pt.label}
-                className="flex flex-col items-center gap-1.5 h-full justify-end min-w-0"
-              >
-                <span className="text-[9px] sm:text-[10px] font-bold text-[#302B20] tabular-nums truncate">
-                  ₹{Math.round(total / 1000)}k
-                </span>
-                <div
-                  style={{ height: `${heightPct}%` }}
-                  className="w-full max-w-[44px] rounded-lg sm:rounded-xl overflow-hidden border border-[#EAE1C5] flex flex-col justify-end bg-[#EAE1C5]"
-                  title={`${pt.label}: ₹${total.toLocaleString("en-IN")} (${pt.orders} orders)`}
-                >
-                  <div
-                    style={{ height: `${rzpPct}%` }}
-                    className="w-full bg-[#B88A32]"
-                  />
-                </div>
-                <span className="text-[10px] sm:text-[11px] font-semibold text-[#716957] truncate max-w-full">
-                  {pt.label}
-                </span>
-              </div>
-            );
-          })}
+        {/* Period Summary Strip */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+          <div className="rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8] p-3.5 flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-medium text-[#6E6A63] block">
+                Period Revenue
+              </span>
+              <span className="text-lg font-bold text-[#1B1A18] tabular-nums">
+                ₹{periodTotals.total.toLocaleString("en-IN")}
+              </span>
+            </div>
+            <span className="px-2.5 py-1 rounded-full bg-[#88E2B4]/15 text-[#88E2B4] text-[11px] font-bold">
+              {periodTotals.ordersCount.toLocaleString("en-IN")} orders
+            </span>
+          </div>
+
+          <div className="rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8] p-3.5 flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-medium text-[#6E6A63] flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[#1B1A18]" />
+                Razorpay Prepaid
+              </span>
+              <span className="text-lg font-bold text-[#1B1A18] tabular-nums">
+                ₹{periodTotals.razorpay.toLocaleString("en-IN")}
+              </span>
+            </div>
+            <span className="text-xs font-bold text-[#1B1A18]">
+              {Math.round((periodTotals.razorpay / periodTotals.total) * 100)}%
+            </span>
+          </div>
+
+          <div className="rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8] p-3.5 flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-medium text-[#6E6A63] flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[#88E2B4]" />
+                Cash on Delivery
+              </span>
+              <span className="text-lg font-bold text-[#1B1A18] tabular-nums">
+                ₹{periodTotals.cod.toLocaleString("en-IN")}
+              </span>
+            </div>
+            <span className="text-xs font-bold text-[#88E2B4]">
+              {Math.round((periodTotals.cod / periodTotals.total) * 100)}%
+            </span>
+          </div>
         </div>
 
-        <div className="flex items-center gap-4 text-[11px] text-[#716957] mt-3 pt-3 border-t border-[#EAE1C5]">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#B88A32]" />
-            Razorpay Prepaid
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#EAE1C5]" />
-            Cash on Delivery (COD)
-          </span>
+        {/* Selected Point Detail Strip */}
+        {(() => {
+          const idx =
+            selectedBarIdx !== null && activeSalesSeries[selectedBarIdx]
+              ? selectedBarIdx
+              : activeSalesSeries.length - 1;
+          const focused = activeSalesSeries[idx];
+          const focusedTotal = focused.razorpay + focused.cod;
+          return (
+            <div className="mb-3 rounded-2xl bg-[#FAF5DC]/60 border border-[#EAE5D8] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-[#1B1A18]">
+                {focused.label}: ₹{focusedTotal.toLocaleString("en-IN")} (
+                {focused.orders} orders)
+              </span>
+              <span className="text-[#6E6A63]">
+                Razorpay ₹{focused.razorpay.toLocaleString("en-IN")} · COD ₹
+                {focused.cod.toLocaleString("en-IN")}
+              </span>
+            </div>
+          );
+        })()}
+
+        {/* Line & Area Graph + 5-Store Share */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div className="lg:col-span-8 rounded-2xl bg-[#FAF5DC]/45 border border-[#EAE5D8] p-4 flex flex-col justify-between">
+            {(() => {
+              const W = 640;
+              const H = 215;
+              const padX = 42;
+              const padTop = 32;
+              const padBottom = 28;
+              const plotW = W - padX * 2;
+              const plotH = H - padTop - padBottom;
+              const count = activeSalesSeries.length;
+              const activeIdx =
+                selectedBarIdx !== null && activeSalesSeries[selectedBarIdx]
+                  ? selectedBarIdx
+                  : count - 1;
+
+              const points = activeSalesSeries.map((pt, i) => {
+                const total = pt.razorpay + pt.cod;
+                const x =
+                  count > 1 ? padX + (i / (count - 1)) * plotW : padX + plotW / 2;
+                const yTotal =
+                  padTop + plotH - (total / periodTotals.maxVal) * plotH;
+                const yRzp =
+                  padTop + plotH - (pt.razorpay / periodTotals.maxVal) * plotH;
+                return { ...pt, total, x, yTotal, yRzp, i };
+              });
+
+              const totalLinePath = buildSmoothPath(
+                points.map((p) => ({ x: p.x, y: p.yTotal }))
+              );
+              const areaPath = `${totalLinePath} L ${
+                points[points.length - 1].x
+              } ${padTop + plotH} L ${points[0].x} ${padTop + plotH} Z`;
+              const rzpLinePath = buildSmoothPath(
+                points.map((p) => ({ x: p.x, y: p.yRzp }))
+              );
+              const activePt = points[activeIdx];
+              const tooltipW = 74;
+              const tooltipX = Math.min(
+                Math.max(activePt.x - tooltipW / 2, padX),
+                W - padX - tooltipW
+              );
+              const tooltipY = Math.max(4, activePt.yTotal - 30);
+
+              return (
+                <div className="w-full">
+                  <svg
+                    viewBox={`0 0 ${W} ${H}`}
+                    className="w-full h-56 overflow-visible select-none"
+                    role="img"
+                    aria-label="Sales analytics line graph"
+                  >
+                    <defs>
+                      <linearGradient
+                        id="pwSalesArea"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="0%"
+                          stopColor="#88E2B4"
+                          stopOpacity="0.5"
+                        />
+                        <stop
+                          offset="100%"
+                          stopColor="#88E2B4"
+                          stopOpacity="0.0"
+                        />
+                      </linearGradient>
+                    </defs>
+
+                    {[0, 0.5, 1].map((ratio) => {
+                      const y = padTop + plotH * (1 - ratio);
+                      const val = Math.round(
+                        (periodTotals.maxVal * ratio) / 1000
+                      );
+                      return (
+                        <g key={ratio}>
+                          <line
+                            x1={padX}
+                            y1={y}
+                            x2={W - padX}
+                            y2={y}
+                            stroke="#EAE5D8"
+                            strokeDasharray={ratio === 0 ? undefined : "4 4"}
+                            strokeWidth="1"
+                          />
+                          <text
+                            x={padX - 8}
+                            y={y + 3}
+                            textAnchor="end"
+                            className="fill-[#6E6A63] text-[10px]"
+                          >
+                            ₹{val}k
+                          </text>
+                        </g>
+                      );
+                    })}
+
+                    <path d={areaPath} fill="url(#pwSalesArea)" />
+
+                    <path
+                      d={rzpLinePath}
+                      fill="none"
+                      stroke="#6E6A63"
+                      strokeWidth="2"
+                      strokeDasharray="5 4"
+                      strokeLinecap="round"
+                    />
+
+                    <path
+                      d={totalLinePath}
+                      fill="none"
+                      stroke="#1B1A18"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                    />
+
+                    <line
+                      x1={activePt.x}
+                      y1={padTop}
+                      x2={activePt.x}
+                      y2={padTop + plotH}
+                      stroke="#1B1A18"
+                      strokeOpacity="0.2"
+                      strokeDasharray="3 3"
+                    />
+
+                    {/* Floating Value Pill */}
+                    <g>
+                      <rect
+                        x={tooltipX}
+                        y={tooltipY}
+                        width={tooltipW}
+                        height={22}
+                        rx={8}
+                        fill="#1B1A18"
+                      />
+                      <text
+                        x={tooltipX + tooltipW / 2}
+                        y={tooltipY + 14.5}
+                        textAnchor="middle"
+                        className="fill-[#FDFDFC] text-[10px] font-bold"
+                      >
+                        ₹{Math.round(activePt.total / 1000)}k
+                      </text>
+                    </g>
+
+                    {points.map((p) => {
+                      const isSel = p.i === activeIdx;
+                      return (
+                        <g
+                          key={p.label}
+                          onMouseEnter={() => setSelectedBarIdx(p.i)}
+                          onClick={() => setSelectedBarIdx(p.i)}
+                          className="cursor-pointer"
+                        >
+                          <circle
+                            cx={p.x}
+                            cy={p.yTotal}
+                            r={18}
+                            fill="transparent"
+                          />
+                          {isSel && (
+                            <circle
+                              cx={p.x}
+                              cy={p.yTotal}
+                              r={10}
+                              fill="#88E2B4"
+                              fillOpacity="0.45"
+                            />
+                          )}
+                          <circle
+                            cx={p.x}
+                            cy={p.yTotal}
+                            r={isSel ? 5.5 : 3.5}
+                            fill={isSel ? "#88E2B4" : "#FDFDFC"}
+                            stroke="#1B1A18"
+                            strokeWidth={isSel ? 2.5 : 2}
+                          />
+                          <text
+                            x={p.x}
+                            y={H - 6}
+                            textAnchor="middle"
+                            className={`text-[11px] ${
+                              isSel
+                                ? "fill-[#1B1A18] font-bold"
+                                : "fill-[#6E6A63]"
+                            }`}
+                          >
+                            {p.label}
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </svg>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#6E6A63] mt-2 pt-2.5 border-t border-[#EAE5D8]">
+                    <div className="flex items-center gap-4">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-[#1B1A18]">
+                        <span className="h-0.5 w-4 bg-[#1B1A18] inline-block rounded-full" />
+                        Total Revenue
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-0.5 w-4 border-t-2 border-dashed border-[#6E6A63] inline-block" />
+                        Razorpay Prepaid
+                      </span>
+                    </div>
+                    <span className="text-[10px]">
+                      Click or hover points for details
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+
+          {/* 5-Store Today Share */}
+          <div className="lg:col-span-4 rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8] p-3.5 space-y-2.5">
+            <span className="text-xs font-bold text-[#1B1A18] block">
+              Store Share (Today)
+            </span>
+            {stores.map((s) => {
+              const pct =
+                stats.totalRevenue > 0
+                  ? Math.round((s.todayRevenue / stats.totalRevenue) * 100)
+                  : 0;
+              return (
+                <div key={s.id} className="space-y-1">
+                  <div className="flex justify-between text-[11px]">
+                    <span className="font-semibold text-[#1B1A18] truncate pr-2">
+                      {s.name.replace("PharmacyWala ", "")}
+                    </span>
+                    <span className="text-[#6E6A63] tabular-nums shrink-0">
+                      ₹{s.todayRevenue.toLocaleString("en-IN")} ({pct}%)
+                    </span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-[#EAE5D8] overflow-hidden">
+                    <div
+                      style={{ width: `${Math.max(8, pct)}%` }}
+                      className="h-full rounded-full bg-[#1B1A18]"
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -285,21 +584,21 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
         <Link
           href="/admin/inventory"
-          className="group bg-[#FFFDF5] rounded-3xl border border-[#EAE1C5] p-6 hover:border-[#B88A32] transition flex flex-col justify-between"
+          className="group bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-6 hover:border-[#1B1A18] transition flex flex-col justify-between"
         >
           <div>
-            <div className="h-11 w-11 rounded-2xl bg-[#FAF5DC] border border-[#EAE1C5] flex items-center justify-center mb-4">
-              <Package className="w-5 h-5 text-[#B88A32]" />
+            <div className="h-11 w-11 rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8] flex items-center justify-center mb-4">
+              <Package className="w-5 h-5 text-[#1B1A18]" />
             </div>
-            <h2 className="text-base font-bold text-[#302B20]">
+            <h2 className="text-base font-bold text-[#1B1A18]">
               Manage 5-Store Inventory
             </h2>
-            <p className="text-xs text-[#716957] mt-1">
+            <p className="text-xs text-[#6E6A63] mt-1">
               Add medicines with photo, description &amp; salt details, adjust
               stock across all 5 stores, and manage lab tests.
             </p>
           </div>
-          <div className="mt-5 pt-4 border-t border-[#EAE1C5] flex items-center justify-between text-xs font-bold text-[#B88A32]">
+          <div className="mt-5 pt-4 border-t border-[#EAE5D8] flex items-center justify-between text-xs font-bold text-[#1B1A18]">
             <span>
               {medicines.length} meds · {stats.lowStockAlerts} low stock
             </span>
@@ -309,21 +608,21 @@ export default function AdminDashboardPage() {
 
         <Link
           href="/admin/staff"
-          className="group bg-[#FFFDF5] rounded-3xl border border-[#EAE1C5] p-6 hover:border-[#B88A32] transition flex flex-col justify-between"
+          className="group bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-6 hover:border-[#1B1A18] transition flex flex-col justify-between"
         >
           <div>
-            <div className="h-11 w-11 rounded-2xl bg-[#FAF5DC] border border-[#EAE1C5] flex items-center justify-center mb-4">
-              <Users className="w-5 h-5 text-[#B88A32]" />
+            <div className="h-11 w-11 rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8] flex items-center justify-center mb-4">
+              <Users className="w-5 h-5 text-[#1B1A18]" />
             </div>
-            <h2 className="text-base font-bold text-[#302B20]">
+            <h2 className="text-base font-bold text-[#1B1A18]">
               Staff &amp; Passwords
             </h2>
-            <p className="text-xs text-[#716957] mt-1">
+            <p className="text-xs text-[#6E6A63] mt-1">
               Manage Store Manager &amp; Delivery Partner accounts and update
               their login passwords from the upper level.
             </p>
           </div>
-          <div className="mt-5 pt-4 border-t border-[#EAE1C5] flex items-center justify-between text-xs font-bold text-[#B88A32]">
+          <div className="mt-5 pt-4 border-t border-[#EAE5D8] flex items-center justify-between text-xs font-bold text-[#1B1A18]">
             <span>{staff.length - 1} staff accounts</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition" />
           </div>
@@ -331,21 +630,21 @@ export default function AdminDashboardPage() {
 
         <Link
           href="/admin/audit"
-          className="group bg-[#FFFDF5] rounded-3xl border border-[#EAE1C5] p-6 hover:border-[#B88A32] transition flex flex-col justify-between"
+          className="group bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-6 hover:border-[#1B1A18] transition flex flex-col justify-between"
         >
           <div>
-            <div className="h-11 w-11 rounded-2xl bg-[#FAF5DC] border border-[#EAE1C5] flex items-center justify-center mb-4">
-              <FileSpreadsheet className="w-5 h-5 text-[#B88A32]" />
+            <div className="h-11 w-11 rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8] flex items-center justify-center mb-4">
+              <FileSpreadsheet className="w-5 h-5 text-[#1B1A18]" />
             </div>
-            <h2 className="text-base font-bold text-[#302B20]">
+            <h2 className="text-base font-bold text-[#1B1A18]">
               Audit Logs &amp; Transactions
             </h2>
-            <p className="text-xs text-[#716957] mt-1">
+            <p className="text-xs text-[#6E6A63] mt-1">
               Inspect inventory adjustment history, order status changes,
               Razorpay/COD settlements, and customer notifications.
             </p>
           </div>
-          <div className="mt-5 pt-4 border-t border-[#EAE1C5] flex items-center justify-between text-xs font-bold text-[#B88A32]">
+          <div className="mt-5 pt-4 border-t border-[#EAE5D8] flex items-center justify-between text-xs font-bold text-[#1B1A18]">
             <span>
               {transactions.length} txns · {inventoryLogs.length} stock edits
             </span>
@@ -357,14 +656,14 @@ export default function AdminDashboardPage() {
       {/* PharmacyWala Stores */}
       <section>
         <div className="flex items-center justify-between gap-2 mb-3">
-          <h2 className="text-sm font-bold text-[#302B20] flex items-center gap-2">
-            <Store className="w-4 h-4 text-[#B88A32]" />
+          <h2 className="text-sm font-bold text-[#1B1A18] flex items-center gap-2">
+            <Store className="w-4 h-4 text-[#1B1A18]" />
             PharmacyWala Stores ({stores.length})
           </h2>
           <button
             type="button"
             onClick={() => setShowAddStoreModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#B88A32] text-white text-xs font-semibold hover:opacity-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1B1A18] hover:bg-[#1B1A18] text-white text-xs font-semibold transition cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             Add New Store
@@ -376,11 +675,11 @@ export default function AdminDashboardPage() {
             return (
               <div
                 key={store.id}
-                className="bg-[#FFFDF5] rounded-2xl border border-[#EAE1C5] p-4 flex flex-col justify-between"
+                className="bg-[#FDFDFC] rounded-2xl border border-[#EAE5D8] p-4 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-bold text-[#B88A32]">
+                    <span className="text-xs font-bold text-[#1B1A18]">
                       {store.code}
                     </span>
                     <button
@@ -388,33 +687,33 @@ export default function AdminDashboardPage() {
                       onClick={() => toggleStoreOpen(store.id)}
                       className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer ${
                         store.isOpen
-                          ? "bg-[#FAF5DC] text-[#302B20] border border-[#EAE1C5]"
-                          : "bg-red-50 text-red-700 border border-red-200"
+                          ? "bg-[#88E2B4]/15 text-[#88E2B4] border border-[#88E2B4]/30"
+                          : "bg-[#DC5555]/15 text-[#DC5555] border border-[#DC5555]/30"
                       }`}
                     >
                       {store.isOpen ? "Open" : "Closed"}
                     </button>
                   </div>
-                  <h3 className="font-bold text-[#302B20] text-sm">
+                  <h3 className="font-bold text-[#1B1A18] text-sm">
                     {store.name}
                   </h3>
-                  <p className="text-xs text-[#716957] mt-0.5">
+                  <p className="text-xs text-[#6E6A63] mt-0.5">
                     {store.street} · PIN {store.pincode}
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#EAE1C5] flex items-center justify-between text-xs">
+                <div className="mt-4 pt-3 border-t border-[#EAE5D8] flex items-center justify-between text-xs">
                   <div>
-                    <span className="text-[#716957] block">Manager</span>
-                    <span className="font-semibold text-[#302B20]">
+                    <span className="text-[#6E6A63] block">Manager</span>
+                    <span className="font-semibold text-[#1B1A18]">
                       {store.managerName}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[#716957] block">
+                    <span className="text-[#6E6A63] block">
                       Today ({storeOrders.length} orders)
                     </span>
-                    <span className="font-bold text-[#302B20]">
+                    <span className="font-bold text-[#1B1A18]">
                       ₹{store.todayRevenue.toLocaleString("en-IN")}
                     </span>
                   </div>
@@ -427,15 +726,15 @@ export default function AdminDashboardPage() {
 
       {showAddStoreModal && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#FFFDF5] rounded-3xl max-w-md w-full p-6 border border-[#EAE1C5] my-auto">
+          <div className="bg-[#FDFDFC] rounded-3xl max-w-md w-full p-6 border border-[#EAE5D8] my-auto">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-base text-[#302B20]">
+              <h3 className="font-bold text-base text-[#1B1A18]">
                 Add New Store &amp; Register Manager
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAddStoreModal(false)}
-                className="p-1.5 rounded-full bg-[#FAF5DC] border border-[#EAE1C5] cursor-pointer"
+                className="p-1.5 rounded-full bg-[#FAF5DC] border border-[#EAE5D8] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -447,14 +746,14 @@ export default function AdminDashboardPage() {
                   placeholder="Store Name"
                   value={storeName}
                   onChange={(e) => setStoreName(e.target.value)}
-                  className="col-span-2 px-3.5 py-2.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+                  className="col-span-2 px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC] text-[#1B1A18]"
                 />
                 <input
                   required
                   placeholder="PW-BLR-06"
                   value={storeCode}
                   onChange={(e) => setStoreCode(e.target.value)}
-                  className="px-3 py-2.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+                  className="px-3 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC] text-[#1B1A18]"
                 />
               </div>
               <input
@@ -462,7 +761,7 @@ export default function AdminDashboardPage() {
                 placeholder="Street Address, Jaipur"
                 value={storeStreet}
                 onChange={(e) => setStoreStreet(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC] text-[#1B1A18]"
               />
               <div className="grid grid-cols-2 gap-2.5">
                 <input
@@ -473,17 +772,17 @@ export default function AdminDashboardPage() {
                   onChange={(e) =>
                     setStorePincode(e.target.value.replace(/\D/g, "").slice(0, 6))
                   }
-                  className="px-3.5 py-2.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+                  className="px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC] text-[#1B1A18]"
                 />
                 <input
                   required
                   placeholder="+91 XXXXX XXXXX"
                   value={storePhone}
                   onChange={(e) => setStorePhone(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+                  className="px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC] text-[#1B1A18]"
                 />
               </div>
-              <p className="text-xs font-bold text-[#716957] pt-1">
+              <p className="text-xs font-bold text-[#6E6A63] pt-1">
                 Assign Store Manager Login
               </p>
               <input
@@ -491,7 +790,7 @@ export default function AdminDashboardPage() {
                 placeholder="Manager Full Name"
                 value={mgrName}
                 onChange={(e) => setMgrName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC] text-[#1B1A18]"
               />
               <input
                 type="email"
@@ -499,7 +798,7 @@ export default function AdminDashboardPage() {
                 placeholder="Manager Email ID"
                 value={mgrEmail}
                 onChange={(e) => setMgrEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC] text-[#1B1A18]"
               />
               <input
                 required
@@ -507,11 +806,11 @@ export default function AdminDashboardPage() {
                 placeholder="Manager Password (min 6 chars)"
                 value={mgrPassword}
                 onChange={(e) => setMgrPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-[#302B20]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC] text-[#1B1A18]"
               />
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#B88A32] text-white font-semibold hover:opacity-95 cursor-pointer"
+                className="w-full py-3 rounded-xl bg-[#1B1A18] hover:bg-[#1B1A18] text-white font-semibold transition cursor-pointer"
               >
                 Create Store &amp; Manager Account
               </button>

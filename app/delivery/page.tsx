@@ -1,28 +1,30 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   Clock,
+  History,
   Lock,
+  LogOut,
   MapPin,
   Navigation,
   Package,
   Phone,
   Power,
-  Store,
   Truck,
   Wallet,
 } from "lucide-react";
-import { PortalShell } from "@/components/PortalShell";
 import { usePortal } from "@/lib/portal-store";
 import { OrderStatus } from "@/lib/types";
 
-const DELIVERY_STEPS: { key: OrderStatus; shortLabel: string }[] = [
-  { key: "assigned", shortLabel: "Assigned" },
-  { key: "picked_up", shortLabel: "Picked Up" },
-  { key: "out_for_delivery", shortLabel: "On Way" },
-  { key: "delivered", shortLabel: "Delivered" },
+const DELIVERY_STEPS: { key: OrderStatus; label: string }[] = [
+  { key: "assigned", label: "Assigned" },
+  { key: "picked_up", label: "Picked Up" },
+  { key: "out_for_delivery", label: "On Way" },
+  { key: "delivered", label: "Delivered" },
 ];
 
 function getStepIndex(status: OrderStatus): number {
@@ -45,9 +47,12 @@ function getNextStatus(
   return null;
 }
 
-export default function DeliveryPortalPage() {
+export default function DeliveryAppPage() {
+  const router = useRouter();
   const {
     session,
+    hydrated,
+    logout,
     staff,
     stores,
     orders,
@@ -57,6 +62,16 @@ export default function DeliveryPortalPage() {
     submitCodSettlement,
     toggleRiderOnline,
   } = usePortal();
+
+  const [activeTab, setActiveTab] = useState<"tasks" | "cash" | "history">(
+    "tasks"
+  );
+
+  useEffect(() => {
+    if (hydrated && !session) {
+      router.replace("/login");
+    }
+  }, [hydrated, session, router]);
 
   const riders = useMemo(
     () => staff.filter((s) => s.role === "delivery" && s.active),
@@ -75,7 +90,7 @@ export default function DeliveryPortalPage() {
   const activeRider =
     riders.find((r) => r.id === activeRiderId) ?? riders[0];
 
-  const [tab, setTab] = useState<"active" | "completed">("active");
+  const riderStore = stores.find((s) => s.id === activeRider?.storeId);
 
   const {
     activeDeliveries,
@@ -107,7 +122,10 @@ export default function DeliveryPortalPage() {
     );
     const unsettledTotal = unsettled.reduce((sum, o) => sum + o.totalAmount, 0);
     const storeId =
-      unsettled[0]?.storeId ?? activeRider?.storeId ?? stores[0]?.id ?? "store-1";
+      unsettled[0]?.storeId ??
+      activeRider?.storeId ??
+      stores[0]?.id ??
+      "store-1";
     const settlements = codSettlements.filter(
       (s) => s.riderId === activeRider?.id
     );
@@ -122,360 +140,544 @@ export default function DeliveryPortalPage() {
     };
   }, [orders, activeRider, codSettlements, stores]);
 
-  const displayedOrders =
-    tab === "active" ? activeDeliveries : completedDeliveries;
+  if (!hydrated || !session) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF5DC] text-sm text-[#6E6A63]">
+        Opening Rider App...
+      </div>
+    );
+  }
+
+  if (session.role !== "delivery" && session.role !== "owner") {
+    return (
+      <div className="min-h-screen bg-[#FAF5DC] flex items-center justify-center p-4">
+        <div className="max-w-sm w-full bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-6 text-center space-y-4">
+          <div className="h-12 w-12 rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8] flex items-center justify-center mx-auto">
+            <Lock className="w-6 h-6 text-[#1B1A18]" />
+          </div>
+          <h2 className="text-base font-bold text-[#1B1A18]">
+            Rider Access Only
+          </h2>
+          <p className="text-xs text-[#6E6A63]">
+            This mobile app is restricted to Delivery Partners.
+          </p>
+          <Link
+            href="/store"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#1B1A18] text-[#FDFDFC] text-xs font-semibold"
+          >
+            Go to Store Portal
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const initials = (activeRider?.name ?? "R")
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
-    <PortalShell
-      title="Delivery Partner"
-      subtitle="Mobile Route, Calls & COD Verification"
-      allowedRoles={["owner", "delivery"]}
-    >
-      <div className="max-w-md mx-auto space-y-4 pb-24 sm:pb-8">
-        {/* Rider Profile & Online/Offline Toggle */}
-        <div className="bg-[#FFFDF5] rounded-3xl border border-[#EAE1C5] p-4 flex items-center justify-between gap-3 shadow-xs">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="h-12 w-12 rounded-2xl bg-[#B88A32] text-white flex items-center justify-center shrink-0">
-              <Truck className="w-6 h-6" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[11px] text-[#716957] flex items-center gap-1">
-                {isRiderSession && <Lock className="w-3 h-3 text-[#716957]" />}
-                {isRiderSession ? "Rider Profile" : "Rider View"}
-              </p>
-              {isRiderSession ? (
-                <p className="font-bold text-sm text-[#302B20] truncate">
-                  {activeRider?.name}
-                </p>
-              ) : (
-                <select
-                  value={activeRider?.id}
-                  onChange={(e) => setOwnerSelectedRiderId(e.target.value)}
-                  className="font-bold text-sm text-[#302B20] bg-transparent focus:outline-none cursor-pointer max-w-full"
-                >
-                  {riders.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-              <p className="text-[11px] text-[#716957] truncate">
-                {activeRider?.phone}
-              </p>
-            </div>
+    <div className="min-h-screen bg-[#FAF5DC] text-[#1B1A18] flex flex-col w-full max-w-md md:max-w-3xl lg:max-w-6xl mx-auto relative">
+      {/* Responsive App Top Bar (Mobile App Header -> Desktop Inline Tab Bar) */}
+      <header className="sticky top-0 z-30 bg-[#FDFDFC]/95 backdrop-blur border-b border-[#EAE5D8] px-4 sm:px-6 py-3 flex items-center justify-between gap-3 lg:rounded-b-3xl lg:border-x">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="relative h-10 w-10 rounded-full bg-[#1B1A18] text-[#FDFDFC] flex items-center justify-center font-bold text-xs shrink-0">
+            {initials}
+            <span
+              className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#FDFDFC] ${
+                activeRider?.isOnline ? "bg-[#88E2B4]" : "bg-[#6E6A63]"
+              }`}
+            />
           </div>
+          <div className="min-w-0">
+            {isRiderSession ? (
+              <p className="text-sm font-bold text-[#1B1A18] truncate">
+                {activeRider?.name}
+              </p>
+            ) : (
+              <select
+                value={activeRider?.id}
+                onChange={(e) => setOwnerSelectedRiderId(e.target.value)}
+                className="text-sm font-bold text-[#1B1A18] bg-transparent focus:outline-none cursor-pointer max-w-full"
+              >
+                {riders.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            <p className="text-[11px] text-[#6E6A63] truncate">
+              {riderStore?.code ?? "PW"} ·{" "}
+              {activeRider?.isOnline ? "On Duty" : "Off Duty"}
+            </p>
+          </div>
+        </div>
 
+        {/* Desktop Center Tabs */}
+        <div className="hidden lg:flex items-center gap-1.5 bg-[#FAF5DC] border border-[#EAE5D8] p-1 rounded-2xl">
+          <button
+            type="button"
+            onClick={() => setActiveTab("tasks")}
+            className={`px-4 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
+              activeTab === "tasks"
+                ? "bg-[#1B1A18] text-[#FDFDFC]"
+                : "text-[#6E6A63] hover:text-[#1B1A18]"
+            }`}
+          >
+            <Truck className="w-3.5 h-3.5" />
+            Tasks ({activeDeliveries.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("cash")}
+            className={`px-4 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
+              activeTab === "cash"
+                ? "bg-[#1B1A18] text-[#FDFDFC]"
+                : "text-[#6E6A63] hover:text-[#1B1A18]"
+            }`}
+          >
+            <Wallet className="w-3.5 h-3.5" />
+            Cash (₹{unsettledCodAmount})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("history")}
+            className={`px-4 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
+              activeTab === "history"
+                ? "bg-[#1B1A18] text-[#FDFDFC]"
+                : "text-[#6E6A63] hover:text-[#1B1A18]"
+            }`}
+          >
+            <History className="w-3.5 h-3.5" />
+            History ({completedDeliveries.length})
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
           {activeRider && (
             <button
               type="button"
               onClick={() => toggleRiderOnline(activeRider.id)}
-              className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition active:scale-95 cursor-pointer shrink-0 ${
+              className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition active:scale-95 cursor-pointer ${
                 activeRider.isOnline
-                  ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
-                  : "bg-[#FAF5DC] text-[#716957] border border-[#EAE1C5]"
+                  ? "bg-[#88E2B4] text-[#1B1A18]"
+                  : "bg-[#FAF5DC] text-[#6E6A63] border border-[#EAE5D8]"
               }`}
             >
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  activeRider.isOnline ? "bg-emerald-600 animate-pulse" : "bg-[#716957]"
-                }`}
-              />
               <Power className="w-3.5 h-3.5" />
               {activeRider.isOnline ? "Online" : "Offline"}
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => {
+              logout();
+              router.replace("/login");
+            }}
+            title="Sign Out"
+            className="h-9 px-3 rounded-full bg-[#FAF5DC] border border-[#EAE5D8] flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1B1A18] active:scale-95 cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Sign Out</span>
+          </button>
         </div>
+      </header>
 
-        {/* Daily Delivery Stats */}
-        <div className="grid grid-cols-3 gap-2.5 text-center">
-          <div className="bg-[#FFFDF5] rounded-2xl border border-[#EAE1C5] p-3">
-            <span className="text-[11px] text-[#716957] block">Active</span>
-            <span className="text-xl font-bold text-[#302B20] tabular-nums">
+      {/* Main Scrollable App Body */}
+      <main className="flex-1 px-4 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8 space-y-4">
+        {/* Shift Summary Strip */}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="bg-[#FDFDFC] rounded-2xl border border-[#EAE5D8] p-3 text-center">
+            <span className="text-[10px] font-medium text-[#6E6A63] uppercase tracking-wider block">
+              Pending
+            </span>
+            <span className="text-xl font-bold text-[#1B1A18] tabular-nums">
               {activeDeliveries.length}
             </span>
           </div>
-          <div className="bg-[#FFFDF5] rounded-2xl border border-[#EAE1C5] p-3">
-            <span className="text-[11px] text-[#716957] block">Completed</span>
-            <span className="text-xl font-bold text-[#B88A32] tabular-nums">
+          <div className="bg-[#FDFDFC] rounded-2xl border border-[#EAE5D8] p-3 text-center">
+            <span className="text-[10px] font-medium text-[#6E6A63] uppercase tracking-wider block">
+              Delivered
+            </span>
+            <span className="text-xl font-bold text-[#1B1A18] tabular-nums">
               {completedDeliveries.length}
             </span>
           </div>
-          <div className="bg-[#FFFDF5] rounded-2xl border border-[#EAE1C5] p-3">
-            <span className="text-[11px] text-[#716957] block">
-              COD Collected
+          <div className="bg-[#FDFDFC] rounded-2xl border border-[#EAE5D8] p-3 text-center">
+            <span className="text-[10px] font-medium text-[#6E6A63] uppercase tracking-wider block">
+              Cash Hand
             </span>
-            <span className="text-xl font-bold text-[#302B20] tabular-nums">
-              ₹{codCollectedTotal}
+            <span className="text-xl font-bold text-[#1B1A18] tabular-nums">
+              ₹{unsettledCodAmount}
             </span>
           </div>
         </div>
 
-        {/* COD Settlement Handover Card */}
-        {(unsettledCodAmount > 0 || riderSettlements.length > 0) && (
-          <div className="bg-[#FFFDF5] rounded-3xl border border-[#EAE1C5] p-4 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <span className="text-xs font-bold text-[#302B20] flex items-center gap-1.5">
-                  <Wallet className="w-4 h-4 text-[#B88A32]" />
-                  COD Cash Settlement
-                </span>
-                <p className="text-[11px] text-[#716957]">
-                  {unsettledCodAmount > 0
-                    ? `₹${unsettledCodAmount} cash in hand ready to submit`
-                    : "All collected COD cash submitted"}
+        {/* TAB 1: ACTIVE TASKS */}
+        {activeTab === "tasks" && (
+          <>
+            {!activeRider?.isOnline && (
+              <div className="rounded-2xl bg-[#FAD1FC] border border-[#EAE5D8] px-4 py-3 text-xs font-semibold text-[#1B1A18] flex items-center justify-between gap-2">
+                <span>You are currently Offline. Go Online to receive orders.</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    activeRider && toggleRiderOnline(activeRider.id)
+                  }
+                  className="px-3 py-1 rounded-full bg-[#1B1A18] text-[#FDFDFC] text-[11px] font-bold shrink-0 cursor-pointer"
+                >
+                  Go Online
+                </button>
+              </div>
+            )}
+
+            {activeDeliveries.length === 0 ? (
+              <div className="bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-10 text-center space-y-2">
+                <Truck className="w-8 h-8 text-[#6E6A63] mx-auto" />
+                <p className="text-sm font-bold text-[#1B1A18]">
+                  No Active Deliveries
+                </p>
+                <p className="text-xs text-[#6E6A63]">
+                  New orders assigned by your store will appear here.
                 </p>
               </div>
-              {unsettledCodAmount > 0 && activeRider && (
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {activeDeliveries.map((order) => {
+                const store = stores.find((s) => s.id === order.storeId);
+                const action = getNextStatus(order.status);
+                const stepIdx = getStepIndex(order.status);
+                const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  `${order.street}, ${order.pincode}, Jaipur, India`
+                )}`;
+
+                return (
+                  <div
+                    key={order.id}
+                    className="bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-4 space-y-4 shadow-xs"
+                  >
+                    {/* Order Header + Payment Pill */}
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="text-[11px] font-bold text-[#6E6A63] uppercase tracking-wider">
+                          {order.orderNumber} · {order.distanceKm} km
+                        </span>
+                        <h2 className="text-base font-bold text-[#1B1A18]">
+                          {order.customerName}
+                        </h2>
+                      </div>
+
+                      {order.paymentMethod === "cod" ? (
+                        order.codCollected ? (
+                          <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#88E2B4] text-[#1B1A18] text-xs font-bold shrink-0">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Collected ₹{order.totalAmount}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-950 text-xs font-bold shrink-0">
+                            <Wallet className="w-3.5 h-3.5" />
+                            Collect ₹{order.totalAmount}
+                          </span>
+                        )
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FAD1FC] text-[#1B1A18] text-xs font-bold shrink-0">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Paid ₹{order.totalAmount}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* 4-Step Progress Bar */}
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {DELIVERY_STEPS.map((step, i) => {
+                        const done = i <= stepIdx;
+                        return (
+                          <div key={step.key} className="text-center">
+                            <div
+                              className={`h-1.5 rounded-full mb-1 ${
+                                done ? "bg-[#1B1A18]" : "bg-[#EAE5D8]"
+                              }`}
+                            />
+                            <span
+                              className={`text-[10px] ${
+                                done
+                                  ? "font-bold text-[#1B1A18]"
+                                  : "text-[#6E6A63]"
+                              }`}
+                            >
+                              {step.label}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Route Timeline: Pickup -> Drop */}
+                    <div className="rounded-2xl bg-[#FAF5DC]/70 border border-[#EAE5D8] p-3.5 space-y-3 text-xs">
+                      <div className="flex items-start gap-2.5">
+                        <span className="mt-1 h-2.5 w-2.5 rounded-full bg-[#1B1A18] shrink-0" />
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#6E6A63] block">
+                            Pickup · {store?.code}
+                          </span>
+                          <span className="font-bold text-[#1B1A18] block">
+                            {store?.name}
+                          </span>
+                          <span className="text-[#6E6A63] break-words">
+                            {store?.street}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="border-t border-dashed border-[#EAE5D8]" />
+
+                      <div className="flex items-start gap-2.5">
+                        <MapPin className="w-4 h-4 text-[#1B1A18] shrink-0 mt-0.5" />
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#6E6A63] block">
+                            Drop · {order.locationType}
+                          </span>
+                          <span className="font-semibold text-[#1B1A18] break-words">
+                            {order.street}, PIN {order.pincode}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Items in Bag */}
+                    <div className="rounded-2xl bg-[#FAF5DC]/45 border border-[#EAE5D8] px-3.5 py-2.5 text-xs flex items-start gap-2">
+                      <Package className="w-4 h-4 text-[#1B1A18] shrink-0 mt-0.5" />
+                      <span className="text-[#6E6A63] break-words">
+                        <strong className="text-[#1B1A18]">
+                          {order.items.length} items:
+                        </strong>{" "}
+                        {order.items.map((it) => it.name).join(", ")}
+                      </span>
+                    </div>
+
+                    {/* Quick Call + Navigate */}
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <a
+                        href={`tel:${order.customerPhone.replace(/\s+/g, "")}`}
+                        className="min-h-[48px] rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8] active:scale-[0.98] text-[#1B1A18] font-bold text-xs flex items-center justify-center gap-2 transition select-none"
+                      >
+                        <Phone className="w-4 h-4" />
+                        Call Customer
+                      </a>
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="min-h-[48px] rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8] active:scale-[0.98] text-[#1B1A18] font-bold text-xs flex items-center justify-center gap-2 transition select-none"
+                      >
+                        <Navigation className="w-4 h-4" />
+                        Navigate
+                      </a>
+                    </div>
+
+                    {/* Separate COD Collection Verification */}
+                    {order.paymentMethod === "cod" && !order.codCollected && (
+                      <button
+                        type="button"
+                        onClick={() => confirmCodCollection(order.id)}
+                        className="w-full min-h-[48px] rounded-2xl bg-[#88E2B4] active:scale-[0.98] text-[#1B1A18] font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer select-none"
+                      >
+                        <Wallet className="w-4 h-4" />
+                        Confirm Cash Collected (₹{order.totalAmount})
+                      </button>
+                    )}
+
+                    {/* Primary App Action */}
+                    {action && (
+                      <button
+                        type="button"
+                        onClick={() => updateOrderStatus(order.id, action.next)}
+                        className="w-full min-h-[54px] rounded-2xl bg-[#1B1A18] active:scale-[0.98] text-[#FDFDFC] font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer select-none"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        {action.label}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+              </div>
+            )}
+          </>
+        )}
+
+        {/* TAB 2: CASH / COD SETTLEMENT */}
+        {activeTab === "cash" && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div className="lg:col-span-5 bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-medium text-[#6E6A63] block">
+                    Cash in Hand (Unsettled)
+                  </span>
+                  <span className="text-3xl font-bold text-[#1B1A18] tabular-nums">
+                    ₹{unsettledCodAmount}
+                  </span>
+                </div>
+                <span className="h-12 w-12 rounded-2xl bg-[#88E2B4] flex items-center justify-center">
+                  <Wallet className="w-6 h-6 text-[#1B1A18]" />
+                </span>
+              </div>
+
+              <div className="text-xs text-[#6E6A63] flex justify-between pt-2 border-t border-[#EAE5D8]">
+                <span>Total COD Collected Today</span>
+                <strong className="text-[#1B1A18]">₹{codCollectedTotal}</strong>
+              </div>
+
+              {unsettledCodAmount > 0 && activeRider ? (
                 <button
                   type="button"
                   onClick={() =>
                     submitCodSettlement(activeRider.id, unsettledStoreId)
                   }
-                  className="px-3.5 py-2 rounded-xl bg-[#B88A32] text-white text-xs font-bold hover:opacity-95 cursor-pointer"
+                  className="w-full min-h-[52px] rounded-2xl bg-[#1B1A18] active:scale-[0.98] text-[#FDFDFC] font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
                 >
                   Submit ₹{unsettledCodAmount} to Store
                 </button>
+              ) : (
+                <div className="rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8] p-3 text-xs text-center text-[#6E6A63]">
+                  All collected COD cash has been submitted to the store.
+                </div>
               )}
             </div>
 
-            {riderSettlements.slice(0, 3).map((st) => (
-              <div
-                key={st.id}
-                className="rounded-xl bg-[#FAF5DC] border border-[#EAE1C5] px-3 py-2 flex items-center justify-between text-[11px]"
-              >
-                <span className="text-[#302B20] font-semibold">
-                  ₹{st.amount} ({st.orderNumbers.join(", ")})
-                </span>
-                <span
-                  className={`font-bold ${
-                    st.status === "settled"
-                      ? "text-emerald-700"
-                      : "text-[#B88A32]"
-                  }`}
-                >
-                  {st.status === "settled"
-                    ? `Settled (${st.settledAt})`
-                    : "Pending Store Verify"}
-                </span>
-              </div>
-            ))}
+            <div className="lg:col-span-7 bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-4 sm:p-5 space-y-2.5">
+              <h3 className="text-xs font-bold text-[#1B1A18] uppercase tracking-wider">
+                Handover History ({riderSettlements.length})
+              </h3>
+              {riderSettlements.length === 0 ? (
+                <p className="text-xs text-[#6E6A63] py-4 text-center">
+                  No COD cash handovers submitted yet.
+                </p>
+              ) : (
+                riderSettlements.map((st) => (
+                  <div
+                    key={st.id}
+                    className="rounded-2xl bg-[#FAF5DC]/70 border border-[#EAE5D8] p-3 flex items-center justify-between text-xs"
+                  >
+                    <div>
+                      <span className="font-bold text-[#1B1A18] block">
+                        ₹{st.amount} · {st.orderNumbers.join(", ")}
+                      </span>
+                      <span className="text-[11px] text-[#6E6A63]">
+                        Submitted {st.submittedAt}
+                      </span>
+                    </div>
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                        st.status === "settled"
+                          ? "bg-[#88E2B4] text-[#1B1A18]"
+                          : "bg-amber-100 text-amber-900"
+                      }`}
+                    >
+                      {st.status === "settled" ? "Settled" : "Pending"}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         )}
 
-        {/* Delivery Cards */}
-        {displayedOrders.length === 0 ? (
-          <div className="bg-[#FFFDF5] rounded-3xl border border-[#EAE1C5] p-10 text-center text-sm text-[#716957]">
-            {tab === "active"
-              ? "No active deliveries assigned right now."
-              : "No completed deliveries yet today."}
-          </div>
-        ) : (
-          displayedOrders.map((order) => {
-            const store = stores.find((s) => s.id === order.storeId);
-            const action = getNextStatus(order.status);
-            const stepIdx = getStepIndex(order.status);
-            const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-              `${order.street}, ${order.pincode}, Jaipur, India`
-            )}`;
-
-            return (
-              <div
-                key={order.id}
-                className="bg-[#FFFDF5] rounded-3xl border border-[#EAE1C5] p-4 sm:p-5 space-y-4 shadow-xs"
-              >
-                {/* Header: Order # + Payment Pill */}
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <span className="text-xs font-bold text-[#B88A32]">
-                      {order.orderNumber} · {order.distanceKm} km
-                    </span>
-                    <h3 className="text-base font-bold text-[#302B20] mt-0.5 truncate">
-                      {order.customerName}
-                    </h3>
-                    <p className="text-xs text-[#716957]">
-                      {order.customerPhone}
+        {/* TAB 3: COMPLETED HISTORY */}
+        {activeTab === "history" && (
+          <div>
+            {completedDeliveries.length === 0 ? (
+              <div className="bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-10 text-center space-y-2">
+                <History className="w-8 h-8 text-[#6E6A63] mx-auto" />
+                <p className="text-sm font-bold text-[#1B1A18]">
+                  No Completed Deliveries Yet
+                </p>
+                <p className="text-xs text-[#6E6A63]">
+                  Completed orders and timestamps will show here.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {completedDeliveries.map((order) => (
+                  <div
+                    key={order.id}
+                    className="bg-[#FDFDFC] rounded-2xl border border-[#EAE5D8] p-4 space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#1B1A18]">
+                        {order.orderNumber} · {order.customerName}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#88E2B4] text-[#1B1A18] text-[11px] font-bold">
+                        Delivered
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#6E6A63]">
+                      {order.street}, PIN {order.pincode}
                     </p>
-                  </div>
-
-                  {order.paymentMethod === "cod" ? (
-                    order.codCollected ? (
-                      <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-800 shrink-0">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        COD ₹{order.totalAmount}
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900 shrink-0">
-                        <Wallet className="w-3.5 h-3.5" />
-                        Collect ₹{order.totalAmount}
-                      </span>
-                    )
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FAF5DC] border border-[#EAE1C5] text-xs font-bold text-[#302B20] shrink-0">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#B88A32]" />
-                      Paid ₹{order.totalAmount}
-                    </span>
-                  )}
-                </div>
-
-                {/* 4-Step Delivery Progress Bar */}
-                <div className="grid grid-cols-4 gap-1.5 pt-1">
-                  {DELIVERY_STEPS.map((step, i) => {
-                    const done = i <= stepIdx;
-                    return (
-                      <div key={step.key} className="text-center">
-                        <div
-                          className={`h-1.5 rounded-full mb-1 ${
-                            done ? "bg-[#B88A32]" : "bg-[#EAE1C5]"
-                          }`}
-                        />
-                        <span
-                          className={`text-[10px] font-semibold ${
-                            done ? "text-[#302B20]" : "text-[#716957]"
-                          }`}
-                        >
-                          {step.shortLabel}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Bag Items Summary */}
-                <div className="rounded-2xl bg-[#FAF5DC]/70 border border-[#EAE1C5] px-3.5 py-2.5 text-xs flex items-start gap-2">
-                  <Package className="w-4 h-4 text-[#B88A32] shrink-0 mt-0.5" />
-                  <div className="min-w-0 text-[#716957]">
-                    <span className="font-semibold text-[#302B20]">
-                      {order.items.length}{" "}
-                      {order.items.length === 1 ? "item" : "items"}:{" "}
-                    </span>
-                    <span className="break-words">
-                      {order.items.map((it) => it.name).join(", ")}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Pickup & Drop Addresses */}
-                <div className="space-y-2 text-xs">
-                  <div className="rounded-2xl bg-[#FAF5DC] border border-[#EAE1C5] p-3 text-[#716957] flex items-start gap-2">
-                    <Store className="w-4 h-4 text-[#B88A32] shrink-0 mt-0.5" />
-                    <div className="min-w-0">
-                      <span className="font-bold text-[#302B20] block">
-                        Pickup: {store?.name} ({store?.code})
-                      </span>
-                      <span className="break-words">
-                        {store?.street}, PIN {store?.pincode}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl bg-[#FAF5DC]/60 border border-[#EAE1C5] p-3 text-[#716957] flex items-start gap-2">
-                    <MapPin className="w-4 h-4 text-[#B88A32] shrink-0 mt-0.5" />
-                    <div className="min-w-0">
-                      <span className="font-bold text-[#302B20] block">
-                        Drop ({order.locationType})
-                      </span>
-                      <span className="break-words">
-                        {order.street}, PIN {order.pincode}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Timestamps for Completed History */}
-                {order.status === "delivered" && (
-                  <div className="flex flex-wrap gap-3 text-[11px] text-[#716957]">
-                    {order.deliveredAt && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EAE5D8] text-[11px] text-[#6E6A63]">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5" />
-                        Delivered at {order.deliveredAt}
+                        {order.deliveredAt ?? "Delivered"}
                       </span>
-                    )}
-                    {order.codCollectedAt && (
-                      <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
-                        <Wallet className="w-3.5 h-3.5" />
-                        COD verified at {order.codCollectedAt}
+                      <span className="font-bold text-[#1B1A18]">
+                        ₹{order.totalAmount} (
+                        {order.paymentMethod === "cod" ? "COD" : "Razorpay"})
                       </span>
-                    )}
+                    </div>
                   </div>
-                )}
-
-                {/* Large Mobile Tap Targets */}
-                <div className="grid grid-cols-2 gap-2.5">
-                  <a
-                    href={`tel:${order.customerPhone.replace(/\s+/g, "")}`}
-                    className="min-h-[48px] rounded-2xl bg-[#FAF5DC] border border-[#EAE1C5] active:scale-[0.98] text-[#302B20] font-semibold text-xs flex items-center justify-center gap-2 transition select-none"
-                  >
-                    <Phone className="w-4 h-4 text-[#B88A32]" />
-                    Call Customer
-                  </a>
-                  <a
-                    href={mapsUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="min-h-[48px] rounded-2xl bg-[#FAF5DC] border border-[#EAE1C5] active:scale-[0.98] text-[#302B20] font-semibold text-xs flex items-center justify-center gap-2 transition select-none"
-                  >
-                    <Navigation className="w-4 h-4 text-[#B88A32]" />
-                    Google Maps
-                  </a>
-                </div>
-
-                {/* Explicit Separate COD Confirmation Button */}
-                {order.paymentMethod === "cod" && !order.codCollected && (
-                  <button
-                    type="button"
-                    onClick={() => confirmCodCollection(order.id)}
-                    className="w-full min-h-[48px] rounded-2xl bg-amber-100 active:scale-[0.98] border border-amber-300 text-amber-950 font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer select-none"
-                  >
-                    <Wallet className="w-4 h-4" />
-                    Confirm COD Collection (₹{order.totalAmount})
-                  </button>
-                )}
-
-                {/* Order Delivery Status Progression */}
-                {action && (
-                  <button
-                    type="button"
-                    onClick={() => updateOrderStatus(order.id, action.next)}
-                    className="w-full min-h-[54px] rounded-2xl bg-[#B88A32] active:scale-[0.98] text-white font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer select-none"
-                  >
-                    <CheckCircle2 className="w-4 h-4" />
-                    {action.label}
-                  </button>
-                )}
+                ))}
               </div>
-            );
-          })
-        )}
-
-        {/* Sticky Mobile Bottom Tab Bar (Active vs History) */}
-        <div className="fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF5]/95 backdrop-blur border-t border-[#EAE1C5] p-2.5 sm:static sm:bg-transparent sm:border-0 sm:p-0">
-          <div className="max-w-md mx-auto grid grid-cols-2 gap-2 bg-[#FFFDF5] border border-[#EAE1C5] p-1 rounded-2xl">
-            <button
-              type="button"
-              onClick={() => setTab("active")}
-              className={`min-h-[44px] rounded-xl text-xs font-bold transition cursor-pointer ${
-                tab === "active"
-                  ? "bg-[#B88A32] text-white"
-                  : "text-[#716957]"
-              }`}
-            >
-              Active ({activeDeliveries.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab("completed")}
-              className={`min-h-[44px] rounded-xl text-xs font-bold transition cursor-pointer ${
-                tab === "completed"
-                  ? "bg-[#B88A32] text-white"
-                  : "text-[#716957]"
-              }`}
-            >
-              History ({completedDeliveries.length})
-            </button>
+            )}
           </div>
-        </div>
-      </div>
-    </PortalShell>
+        )}
+      </main>
+
+      {/* Native Mobile Bottom Navigation Bar (hidden on PC) */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 max-w-md md:max-w-3xl mx-auto bg-[#FDFDFC]/95 backdrop-blur border-t border-[#EAE5D8] grid grid-cols-3 px-2 py-1.5">
+        <button
+          type="button"
+          onClick={() => setActiveTab("tasks")}
+          className={`min-h-[52px] flex flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-bold transition cursor-pointer ${
+            activeTab === "tasks"
+              ? "bg-[#1B1A18] text-[#FDFDFC]"
+              : "text-[#6E6A63]"
+          }`}
+        >
+          <Truck className="w-4 h-4" />
+          <span>Tasks ({activeDeliveries.length})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("cash")}
+          className={`min-h-[52px] flex flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-bold transition cursor-pointer ${
+            activeTab === "cash"
+              ? "bg-[#1B1A18] text-[#FDFDFC]"
+              : "text-[#6E6A63]"
+          }`}
+        >
+          <Wallet className="w-4 h-4" />
+          <span>Cash (₹{unsettledCodAmount})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("history")}
+          className={`min-h-[52px] flex flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-bold transition cursor-pointer ${
+            activeTab === "history"
+              ? "bg-[#1B1A18] text-[#FDFDFC]"
+              : "text-[#6E6A63]"
+          }`}
+        >
+          <History className="w-4 h-4" />
+          <span>History ({completedDeliveries.length})</span>
+        </button>
+      </nav>
+    </div>
   );
 }

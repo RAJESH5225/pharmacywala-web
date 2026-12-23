@@ -147,23 +147,23 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-[#FAF5DC] flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[#FFFDF5] rounded-3xl border border-[#EAE1C5] shadow-sm p-6 sm:p-8">
+      <div className="w-full max-w-md bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] shadow-sm p-6 sm:p-8">
         <div className="flex items-center gap-3 mb-5">
-          <div className="h-11 w-11 rounded-2xl bg-[#B88A32] text-white flex items-center justify-center font-bold text-lg">
+          <div className="h-11 w-11 rounded-2xl bg-[#1B1A18] text-white flex items-center justify-center font-bold text-lg">
             PW
           </div>
           <div>
-            <h1 className="text-xl font-bold text-[#302B20]">
+            <h1 className="text-xl font-bold text-[#1B1A18]">
               PharmacyWala Portal
             </h1>
-            <p className="text-xs text-[#716957]">
+            <p className="text-xs text-[#6E6A63]">
               Admin, Store Manager &amp; Delivery Sign-In
             </p>
           </div>
         </div>
 
         {/* Auth Mode Switcher: Password (Default) vs Resend OTP */}
-        <div className="grid grid-cols-2 gap-1.5 bg-[#FAF5DC] border border-[#EAE1C5] p-1 rounded-2xl mb-5">
+        <div className="grid grid-cols-2 gap-1.5 bg-[#FAF5DC] border border-[#EAE5D8] p-1 rounded-2xl mb-5">
           <button
             type="button"
             onClick={() => {
@@ -172,8 +172,8 @@ export default function LoginPage() {
             }}
             className={`py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
               authMode === "password"
-                ? "bg-[#B88A32] text-white"
-                : "text-[#716957] hover:text-[#302B20]"
+                ? "bg-[#1B1A18] text-white"
+                : "text-[#6E6A63] hover:text-[#1B1A18]"
             }`}
           >
             Email &amp; Password
@@ -187,8 +187,8 @@ export default function LoginPage() {
             }}
             className={`py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
               authMode === "otp"
-                ? "bg-[#B88A32] text-white"
-                : "text-[#716957] hover:text-[#302B20]"
+                ? "bg-[#1B1A18] text-white"
+                : "text-[#6E6A63] hover:text-[#1B1A18]"
             }`}
           >
             Resend Email OTP
@@ -198,40 +198,40 @@ export default function LoginPage() {
         {authMode === "password" ? (
           <form onSubmit={handlePasswordLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#302B20] mb-1.5">
+              <label className="block text-xs font-semibold text-[#1B1A18] mb-1.5">
                 Email ID
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#716957] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[#6E6A63] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@pharmacywala.in"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-sm text-[#302B20] focus:outline-none focus:ring-2 focus:ring-[#B88A32] focus:bg-[#FFFDF5]"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-sm text-[#1B1A18] focus:outline-none focus:ring-2 focus:ring-[#1B1A18] focus:bg-[#FDFDFC]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#302B20] mb-1.5">
+              <label className="block text-xs font-semibold text-[#1B1A18] mb-1.5">
                 Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#716957] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-[#6E6A63] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? "text" : "password"}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="w-full pl-10 pr-10 py-3 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-sm text-[#302B20] focus:outline-none focus:ring-2 focus:ring-[#B88A32] focus:bg-[#FFFDF5]"
+                  className="w-full pl-10 pr-10 py-3 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-sm text-[#1B1A18] focus:outline-none focus:ring-2 focus:ring-[#1B1A18] focus:bg-[#FDFDFC]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#716957] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6E6A63] cursor-pointer"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" />
@@ -240,7 +240,7 @@ export default function LoginPage() {
                   )}
                 </button>
               </div>
-              <p className="text-[11px] text-[#716957] mt-1.5">
+              <p className="text-[11px] text-[#6E6A63] mt-1.5">
                 Passwords for Store Managers &amp; Delivery Partners are managed
                 by the Admin.
               </p>
@@ -254,7 +254,7 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              className="w-full py-3 px-4 rounded-xl bg-[#B88A32] text-white text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-95 transition cursor-pointer"
+              className="w-full py-3 px-4 rounded-xl bg-[#1B1A18] text-white text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-95 transition cursor-pointer"
             >
               Sign In to Portal
               <ArrowRight className="w-4 h-4" />
@@ -269,18 +269,18 @@ export default function LoginPage() {
             className="space-y-4"
           >
             <div>
-              <label className="block text-sm font-medium text-[#302B20] mb-1.5">
+              <label className="block text-sm font-medium text-[#1B1A18] mb-1.5">
                 Staff Email Address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#716957] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[#6E6A63] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@pharmacywala.in"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-sm text-[#302B20] focus:outline-none focus:ring-2 focus:ring-[#B88A32] focus:bg-[#FFFDF5]"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-sm text-[#1B1A18] focus:outline-none focus:ring-2 focus:ring-[#1B1A18] focus:bg-[#FDFDFC]"
                 />
               </div>
             </div>
@@ -294,14 +294,14 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 rounded-xl bg-[#B88A32] text-white text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-95 transition disabled:opacity-60 cursor-pointer"
+              className="w-full py-3 px-4 rounded-xl bg-[#1B1A18] text-white text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-95 transition disabled:opacity-60 cursor-pointer"
             >
               {loading ? "Sending 6-digit code..." : "Send Verification Code"}
               <ArrowRight className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center gap-2 text-xs text-[#716957] pt-1">
-              <ShieldCheck className="w-4 h-4 text-[#B88A32] shrink-0" />
+            <div className="flex items-center gap-2 text-xs text-[#6E6A63] pt-1">
+              <ShieldCheck className="w-4 h-4 text-[#1B1A18] shrink-0" />
               <span>
                 Powered by <strong>Resend</strong> 6-digit email OTP verification
               </span>
@@ -309,9 +309,9 @@ export default function LoginPage() {
           </form>
         ) : (
           <form onSubmit={handleVerifyOtp} className="space-y-4">
-            <div className="rounded-xl bg-[#FAF5DC] border border-[#EAE1C5] p-3 text-xs text-[#716957] flex items-center justify-between">
+            <div className="rounded-xl bg-[#FAF5DC] border border-[#EAE5D8] p-3 text-xs text-[#6E6A63] flex items-center justify-between">
               <span>
-                Code sent to <strong className="text-[#302B20]">{email}</strong>
+                Code sent to <strong className="text-[#1B1A18]">{email}</strong>
               </span>
               <button
                 type="button"
@@ -321,27 +321,27 @@ export default function LoginPage() {
                   setDevOtp(null);
                   setErrorMsg(null);
                 }}
-                className="text-[#B88A32] font-semibold hover:underline cursor-pointer"
+                className="text-[#1B1A18] font-semibold hover:underline cursor-pointer"
               >
                 Change
               </button>
             </div>
 
             {devOtp && (
-              <div className="rounded-xl bg-[#FAF5DC] border border-[#B88A32]/40 p-3 text-xs text-[#302B20] flex items-center justify-between">
+              <div className="rounded-xl bg-[#FAD1FC] border border-[#EAE5D8] p-3 text-xs text-[#1B1A18] flex items-center justify-between">
                 <div>
                   <span className="font-semibold block">
                     Demo Mode (No RESEND_API_KEY)
                   </span>
                   <span>Use OTP: </span>
-                  <strong className="font-mono text-sm tracking-widest text-[#B88A32]">
+                  <strong className="font-mono text-sm tracking-widest text-[#1B1A18]">
                     {devOtp}
                   </strong>
                 </div>
                 <button
                   type="button"
                   onClick={() => setOtp(devOtp)}
-                  className="px-2.5 py-1 rounded-lg bg-[#B88A32] text-white text-xs font-medium cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-[#1B1A18] text-white text-xs font-medium cursor-pointer"
                 >
                   Auto-fill
                 </button>
@@ -356,11 +356,11 @@ export default function LoginPage() {
             )}
 
             <div>
-              <label className="block text-sm font-medium text-[#302B20] mb-1.5">
+              <label className="block text-sm font-medium text-[#1B1A18] mb-1.5">
                 6-Digit Verification Code
               </label>
               <div className="relative">
-                <KeyRound className="w-4 h-4 text-[#716957] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <KeyRound className="w-4 h-4 text-[#6E6A63] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   inputMode="numeric"
@@ -371,7 +371,7 @@ export default function LoginPage() {
                     setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
                   }
                   placeholder="Enter 6-digit OTP"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#EAE1C5] bg-[#FAF5DC]/50 text-base font-mono tracking-[0.35em] text-[#302B20] focus:outline-none focus:ring-2 focus:ring-[#B88A32] focus:bg-[#FFFDF5]"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-base font-mono tracking-[0.35em] text-[#1B1A18] focus:outline-none focus:ring-2 focus:ring-[#1B1A18] focus:bg-[#FDFDFC]"
                 />
               </div>
             </div>
@@ -385,7 +385,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading || otp.length !== 6}
-              className="w-full py-3 px-4 rounded-xl bg-[#B88A32] text-white text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-95 transition disabled:opacity-50 cursor-pointer"
+              className="w-full py-3 px-4 rounded-xl bg-[#1B1A18] text-white text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-95 transition disabled:opacity-50 cursor-pointer"
             >
               {loading ? "Verifying..." : "Verify & Open Portal"}
               <ArrowRight className="w-4 h-4" />
@@ -396,7 +396,7 @@ export default function LoginPage() {
                 type="button"
                 disabled={cooldown > 0 || loading}
                 onClick={() => void handleSendOtp()}
-                className="text-xs font-medium text-[#B88A32] disabled:text-[#716957]/50 hover:underline cursor-pointer"
+                className="text-xs font-medium text-[#1B1A18] disabled:text-[#6E6A63]/50 hover:underline cursor-pointer"
               >
                 {cooldown > 0
                   ? `Resend code in ${cooldown}s`
@@ -406,41 +406,41 @@ export default function LoginPage() {
           </form>
         )}
 
-        <div className="mt-7 pt-5 border-t border-[#EAE1C5]">
-          <p className="text-xs font-semibold text-[#716957] uppercase tracking-wider mb-3">
+        <div className="mt-7 pt-5 border-t border-[#EAE5D8]">
+          <p className="text-xs font-semibold text-[#6E6A63] uppercase tracking-wider mb-3">
             Quick Fill Credentials (Click to Populate)
           </p>
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => fillDemoCredentials("owner")}
-              className="flex flex-col items-center gap-1 p-2.5 rounded-2xl bg-[#FAF5DC] border border-[#EAE1C5] hover:border-[#B88A32] transition text-center cursor-pointer"
+              className="flex flex-col items-center gap-1 p-2.5 rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8] hover:border-[#1B1A18] transition text-center cursor-pointer"
             >
-              <Building2 className="w-4 h-4 text-[#B88A32]" />
-              <span className="text-xs font-semibold text-[#302B20]">Admin</span>
-              <span className="text-[10px] text-[#716957]">Admin@123</span>
+              <Building2 className="w-4 h-4 text-[#1B1A18]" />
+              <span className="text-xs font-semibold text-[#1B1A18]">Admin</span>
+              <span className="text-[10px] text-[#6E6A63]">Admin@123</span>
             </button>
             <button
               type="button"
               onClick={() => fillDemoCredentials("store_manager")}
-              className="flex flex-col items-center gap-1 p-2.5 rounded-2xl bg-[#FAF5DC] border border-[#EAE1C5] hover:border-[#B88A32] transition text-center cursor-pointer"
+              className="flex flex-col items-center gap-1 p-2.5 rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8] hover:border-[#1B1A18] transition text-center cursor-pointer"
             >
-              <Store className="w-4 h-4 text-[#B88A32]" />
-              <span className="text-xs font-semibold text-[#302B20]">
+              <Store className="w-4 h-4 text-[#1B1A18]" />
+              <span className="text-xs font-semibold text-[#1B1A18]">
                 Manager
               </span>
-              <span className="text-[10px] text-[#716957]">Store@123</span>
+              <span className="text-[10px] text-[#6E6A63]">Store@123</span>
             </button>
             <button
               type="button"
               onClick={() => fillDemoCredentials("delivery")}
-              className="flex flex-col items-center gap-1 p-2.5 rounded-2xl bg-[#FAF5DC] border border-[#EAE1C5] hover:border-[#B88A32] transition text-center cursor-pointer"
+              className="flex flex-col items-center gap-1 p-2.5 rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8] hover:border-[#1B1A18] transition text-center cursor-pointer"
             >
-              <Truck className="w-4 h-4 text-[#B88A32]" />
-              <span className="text-xs font-semibold text-[#302B20]">
+              <Truck className="w-4 h-4 text-[#1B1A18]" />
+              <span className="text-xs font-semibold text-[#1B1A18]">
                 Delivery
               </span>
-              <span className="text-[10px] text-[#716957]">Rider@123</span>
+              <span className="text-[10px] text-[#6E6A63]">Rider@123</span>
             </button>
           </div>
         </div>

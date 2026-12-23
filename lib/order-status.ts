@@ -18,7 +18,7 @@ export const ORDER_STATUS_META: Record<
   },
   packed: {
     label: "Packed & Ready",
-    badgeClass: "bg-[#DAD1FF] text-[#181920] border-[#BFB2FC]",
+    badgeClass: "bg-[#FAD1FC] text-[#1B1A18] border-[#EAE5D8]",
   },
   assigned: {
     label: "Assigned to Delivery Partner",
@@ -30,11 +30,11 @@ export const ORDER_STATUS_META: Record<
   },
   out_for_delivery: {
     label: "Out for Delivery",
-    badgeClass: "bg-teal-100 text-[#0B7A75] border-teal-200",
+    badgeClass: "bg-[#56E7DD] text-[#1B1A18] border-[#EAE5D8]",
   },
   delivered: {
     label: "Delivered",
-    badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    badgeClass: "bg-[#88E2B4] text-[#1B1A18] border-[#EAE5D8]",
   },
   cancelled: {
     label: "Cancelled",

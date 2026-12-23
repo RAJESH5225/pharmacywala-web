@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --color-bg: #faf5dc;
   --color-ink: #1b1a18;
   --color-accent: #1b1a18;
@@ -26,6 +27,10 @@
   --color-teal: var(--color-teal);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+html {
+  color-scheme: light;
 }
 
 body {

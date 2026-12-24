@@ -15,7 +15,7 @@ export function getExpiryStatus(expiryDate: string): ExpiryStatus {
       severity: "safe",
       daysLeft: 999,
       label: `Exp: ${expiryDate}`,
-      badgeClass: "bg-[#FAF5DC] text-[#6E6A63] border-[#EAE5D8]",
+      badgeClass: "bg-[#F4F6F2] text-[#7B8980] border-[#E4E9E4]",
     };
   }
 
@@ -52,6 +52,6 @@ export function getExpiryStatus(expiryDate: string): ExpiryStatus {
     severity: "safe",
     daysLeft,
     label: `Exp: ${expiryDate}`,
-    badgeClass: "bg-[#FAF5DC] text-[#6E6A63] border-[#EAE5D8]",
+    badgeClass: "bg-[#F4F6F2] text-[#7B8980] border-[#E4E9E4]",
   };
 }

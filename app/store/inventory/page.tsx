@@ -55,16 +55,16 @@ export default function StoreInventoryPage() {
       subtitle={`${activeStore?.name ?? "Store"} (${activeStore?.code ?? ""})`}
       allowedRoles={["store_manager", "owner"]}
     >
-      <div className="bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-5">
+      <div className="bg-[#FFFFFF] rounded-3xl border border-[#E4E9E4] p-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div className="relative w-full sm:max-w-md">
-            <Search className="w-4 h-4 text-[#6E6A63] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#7B8980] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search medicine name, salt, or category..."
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-xs text-[#1B1A18] focus:outline-none focus:ring-2 focus:ring-[#1B1A18] focus:bg-[#FDFDFC]"
+              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#E4E9E4] bg-[#F4F6F2]/50 text-xs text-[#202B26] focus:outline-none focus:ring-2 focus:ring-[#286653] focus:bg-[#FFFFFF]"
             />
           </div>
 
@@ -75,7 +75,7 @@ export default function StoreInventoryPage() {
               className={`px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
                 lowStockOnly
                   ? "bg-amber-100 border-amber-300 text-amber-900"
-                  : "bg-[#FAF5DC] border-[#EAE5D8] text-[#6E6A63]"
+                  : "bg-[#F4F6F2] border-[#E4E9E4] text-[#7B8980]"
               }`}
             >
               Low Stock ({lowStockCount})
@@ -87,7 +87,7 @@ export default function StoreInventoryPage() {
               className={`px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
                 expiringOnly
                   ? "bg-red-100 border-red-300 text-red-900"
-                  : "bg-[#FAF5DC] border-[#EAE5D8] text-[#6E6A63]"
+                  : "bg-[#F4F6F2] border-[#E4E9E4] text-[#7B8980]"
               }`}
             >
               Expiring (≤90d)
@@ -96,16 +96,16 @@ export default function StoreInventoryPage() {
             <button
               type="button"
               onClick={() => setShowPurchaseModal(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF5DC] border border-[#EAE5D8] hover:border-[#1B1A18] text-[#1B1A18] text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F6F2] border border-[#E4E9E4] hover:border-[#286653] text-[#202B26] text-xs font-semibold cursor-pointer"
             >
-              <Truck className="w-4 h-4 text-[#1B1A18]" />
+              <Truck className="w-4 h-4 text-[#202B26]" />
               Record Purchase
             </button>
 
             <button
               type="button"
               onClick={() => setShowAddMedModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1B1A18] hover:opacity-95 text-white text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#286653] hover:opacity-95 text-white text-xs font-semibold cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Add Medicine
@@ -113,7 +113,7 @@ export default function StoreInventoryPage() {
           </div>
         </div>
 
-        <div className="divide-y divide-[#EAE5D8]/60">
+        <div className="divide-y divide-[#E4E9E4]/60">
           {storeMedicines.map((med) => {
             const qty = med.stockByStore[activeStore?.id ?? ""] ?? 0;
             const isLow = qty <= med.lowStockThreshold;
@@ -130,20 +130,20 @@ export default function StoreInventoryPage() {
                     <img
                       src={med.imageUrl}
                       alt={med.name}
-                      className="h-12 w-12 rounded-xl object-cover border border-[#EAE5D8] shrink-0"
+                      className="h-12 w-12 rounded-xl object-cover border border-[#E4E9E4] shrink-0"
                     />
                   ) : (
-                    <div className="h-12 w-12 rounded-xl bg-[#FAF5DC] border border-[#EAE5D8] flex items-center justify-center shrink-0">
-                      <Pill className="w-5 h-5 text-[#1B1A18]" />
+                    <div className="h-12 w-12 rounded-xl bg-[#F4F6F2] border border-[#E4E9E4] flex items-center justify-center shrink-0">
+                      <Pill className="w-5 h-5 text-[#202B26]" />
                     </div>
                   )}
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-[#1B1A18]">
+                      <span className="text-sm font-bold text-[#202B26]">
                         {med.name}
                       </span>
                       {med.rxRequired && (
-                        <span className="px-1.5 py-0.5 rounded bg-[#FAD1FC] border border-[#EAE5D8] text-[10px] font-bold text-[#1B1A18]">
+                        <span className="px-1.5 py-0.5 rounded bg-[#E5EEE7] border border-[#E4E9E4] text-[10px] font-bold text-[#202B26]">
                           Rx
                         </span>
                       )}
@@ -158,17 +158,17 @@ export default function StoreInventoryPage() {
                         {exp.label}
                       </span>
                     </div>
-                    <p className="text-xs text-[#6E6A63] font-medium mt-0.5">
+                    <p className="text-xs text-[#7B8980] font-medium mt-0.5">
                       Salt: {med.salt}
                     </p>
                     {med.description && (
-                      <p className="text-xs text-[#6E6A63] mt-0.5">
+                      <p className="text-xs text-[#7B8980] mt-0.5">
                         {med.description}
                       </p>
                     )}
-                    <p className="text-[11px] text-[#6E6A63] mt-1">
-                      <strong className="text-[#1B1A18]">₹{price}</strong>{" "}
-                      <span className="line-through text-[#6E6A63]/70">
+                    <p className="text-[11px] text-[#7B8980] mt-1">
+                      <strong className="text-[#202B26]">₹{price}</strong>{" "}
+                      <span className="line-through text-[#7B8980]/70">
                         ₹{med.mrp}
                       </span>{" "}
                       ({med.discountPercent}% OFF) · {med.unit} · Exp:{" "}
@@ -183,13 +183,13 @@ export default function StoreInventoryPage() {
                     onClick={() =>
                       updateMedicineStock(med.id, activeStore.id, qty - 1)
                     }
-                    className="p-2 rounded-xl bg-[#FAF5DC] border border-[#EAE5D8] hover:bg-[#EAE5D8] cursor-pointer"
+                    className="p-2 rounded-xl bg-[#F4F6F2] border border-[#E4E9E4] hover:bg-[#E4E9E4] cursor-pointer"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
                   <span
                     className={`w-10 text-center text-sm font-bold tabular-nums ${
-                      isLow ? "text-amber-700" : "text-[#1B1A18]"
+                      isLow ? "text-amber-700" : "text-[#202B26]"
                     }`}
                   >
                     {qty}
@@ -199,7 +199,7 @@ export default function StoreInventoryPage() {
                     onClick={() =>
                       updateMedicineStock(med.id, activeStore.id, qty + 1)
                     }
-                    className="p-2 rounded-xl bg-[#FAF5DC] border border-[#EAE5D8] hover:bg-[#EAE5D8] cursor-pointer"
+                    className="p-2 rounded-xl bg-[#F4F6F2] border border-[#E4E9E4] hover:bg-[#E4E9E4] cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -208,7 +208,7 @@ export default function StoreInventoryPage() {
                     onClick={() =>
                       updateMedicineStock(med.id, activeStore.id, qty + 10)
                     }
-                    className="ml-1 px-3 py-2 rounded-xl bg-[#FAD1FC] border border-[#EAE5D8] text-xs font-bold text-[#1B1A18] cursor-pointer"
+                    className="ml-1 px-3 py-2 rounded-xl bg-[#E5EEE7] border border-[#E4E9E4] text-xs font-bold text-[#202B26] cursor-pointer"
                   >
                     +10
                   </button>
@@ -232,31 +232,31 @@ export default function StoreInventoryPage() {
       />
 
       {storePurchases.length > 0 && (
-        <section className="mt-6 bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-5">
-          <h3 className="text-sm font-bold text-[#1B1A18] mb-3 flex items-center gap-2">
-            <Truck className="w-4 h-4 text-[#1B1A18]" />
+        <section className="mt-6 bg-[#FFFFFF] rounded-3xl border border-[#E4E9E4] p-5">
+          <h3 className="text-sm font-bold text-[#202B26] mb-3 flex items-center gap-2">
+            <Truck className="w-4 h-4 text-[#202B26]" />
             Recent Supplier Purchases ({storePurchases.length})
           </h3>
           <div className="space-y-2 text-xs">
             {storePurchases.map((p) => (
               <div
                 key={p.id}
-                className="rounded-xl bg-[#FAF5DC]/60 border border-[#EAE5D8] p-3 flex flex-wrap justify-between gap-2"
+                className="rounded-xl bg-[#F4F6F2]/60 border border-[#E4E9E4] p-3 flex flex-wrap justify-between gap-2"
               >
                 <div>
-                  <span className="font-bold text-[#1B1A18]">
+                  <span className="font-bold text-[#202B26]">
                     {p.medicineName} (+{p.quantity})
                   </span>
-                  <span className="block text-[#6E6A63]">
+                  <span className="block text-[#7B8980]">
                     {p.supplierName} · Invoice {p.invoiceNumber} · Exp:{" "}
                     {p.newExpiryDate}
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="font-bold text-[#1B1A18] block">
+                  <span className="font-bold text-[#202B26] block">
                     ₹{p.totalCost.toLocaleString("en-IN")}
                   </span>
-                  <span className="text-[#6E6A63]">{p.timestamp}</span>
+                  <span className="text-[#7B8980]">{p.timestamp}</span>
                 </div>
               </div>
             ))}

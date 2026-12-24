@@ -60,12 +60,12 @@ export default function StoreOrdersPage() {
       allowedRoles={["store_manager", "owner"]}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h2 className="text-sm font-bold text-[#1B1A18] flex items-center gap-2">
-          <ClipboardCheck className="w-4 h-4 text-[#1B1A18]" />
+        <h2 className="text-sm font-bold text-[#202B26] flex items-center gap-2">
+          <ClipboardCheck className="w-4 h-4 text-[#202B26]" />
           Order Queue ({filteredOrders.length})
         </h2>
 
-        <div className="flex items-center gap-1.5 bg-[#FDFDFC] border border-[#EAE5D8] p-1 rounded-2xl w-full sm:w-auto overflow-x-auto">
+        <div className="flex items-center gap-1.5 bg-[#FFFFFF] border border-[#E4E9E4] p-1 rounded-2xl w-full sm:w-auto overflow-x-auto">
           {[
             { id: "all", label: "All Orders" },
             { id: "rx", label: "Pending Rx" },
@@ -79,8 +79,8 @@ export default function StoreOrdersPage() {
               }
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
                 statusFilter === tab.id
-                  ? "bg-[#1B1A18] text-white"
-                  : "text-[#6E6A63]"
+                  ? "bg-[#286653] text-white"
+                  : "text-[#7B8980]"
               }`}
             >
               {tab.label}
@@ -91,7 +91,7 @@ export default function StoreOrdersPage() {
 
       <div className="space-y-4">
         {filteredOrders.length === 0 ? (
-          <div className="bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-10 text-center text-sm text-[#6E6A63]">
+          <div className="bg-[#FFFFFF] rounded-3xl border border-[#E4E9E4] p-10 text-center text-sm text-[#7B8980]">
             No orders matching this filter for {activeStore?.name}.
           </div>
         ) : (
@@ -100,14 +100,14 @@ export default function StoreOrdersPage() {
             return (
               <div
                 key={order.id}
-                className="bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-5 space-y-3"
+                className="bg-[#FFFFFF] rounded-3xl border border-[#E4E9E4] p-5 space-y-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="font-bold text-sm text-[#1B1A18]">
+                    <span className="font-bold text-sm text-[#202B26]">
                       {order.orderNumber}
                     </span>
-                    <span className="text-xs text-[#6E6A63] ml-2">
+                    <span className="text-xs text-[#7B8980] ml-2">
                       {order.createdAt}
                     </span>
                   </div>
@@ -118,9 +118,9 @@ export default function StoreOrdersPage() {
                   </span>
                 </div>
 
-                <div className="text-xs text-[#6E6A63] flex flex-wrap gap-x-4 gap-y-1">
+                <div className="text-xs text-[#7B8980] flex flex-wrap gap-x-4 gap-y-1">
                   <span>
-                    <strong className="text-[#1B1A18]">
+                    <strong className="text-[#202B26]">
                       {order.customerName}
                     </strong>{" "}
                     ({order.customerPhone})
@@ -131,14 +131,14 @@ export default function StoreOrdersPage() {
                   </span>
                 </div>
 
-                <div className="bg-[#FAF5DC]/60 border border-[#EAE5D8] rounded-2xl p-3.5 text-xs space-y-1">
+                <div className="bg-[#F4F6F2]/60 border border-[#E4E9E4] rounded-2xl p-3.5 text-xs space-y-1">
                   {order.items.map((item, idx) => (
                     <div key={idx} className="flex justify-between">
-                      <span className="text-[#1B1A18]">{item.name}</span>
-                      <span className="font-semibold text-[#1B1A18]">₹{item.price}</span>
+                      <span className="text-[#202B26]">{item.name}</span>
+                      <span className="font-semibold text-[#202B26]">₹{item.price}</span>
                     </div>
                   ))}
-                  <div className="flex justify-between text-[#6E6A63] pt-1">
+                  <div className="flex justify-between text-[#7B8980] pt-1">
                     <span>
                       Delivery Fee{" "}
                       {order.distanceKm > 10
@@ -151,7 +151,7 @@ export default function StoreOrdersPage() {
                         : `₹${order.deliveryFee}`}
                     </span>
                   </div>
-                  <div className="pt-1.5 mt-1.5 border-t border-[#EAE5D8] flex justify-between font-bold text-[#1B1A18]">
+                  <div className="pt-1.5 mt-1.5 border-t border-[#E4E9E4] flex justify-between font-bold text-[#202B26]">
                     <span>
                       Total (
                       {order.paymentMethod === "razorpay"
@@ -164,9 +164,9 @@ export default function StoreOrdersPage() {
                 </div>
 
                 {order.hasPrescription && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#FAF5DC] border border-[#EAE5D8] rounded-xl px-3.5 py-2">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[#1B1A18]">
-                      <FileText className="w-3.5 h-3.5 text-[#1B1A18]" />
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#F4F6F2] border border-[#E4E9E4] rounded-xl px-3.5 py-2">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[#202B26]">
+                      <FileText className="w-3.5 h-3.5 text-[#202B26]" />
                       {order.prescriptionNote ?? "Uploaded Prescription"}
                     </span>
                     <span
@@ -175,7 +175,7 @@ export default function StoreOrdersPage() {
                           ? "text-red-700"
                           : order.prescriptionVerified
                             ? "text-emerald-700"
-                            : "text-[#1B1A18]"
+                            : "text-[#202B26]"
                       }`}
                     >
                       {order.rejectionReason
@@ -220,7 +220,7 @@ export default function StoreOrdersPage() {
                         <button
                           type="button"
                           onClick={() => approvePrescription(order.id)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#1B1A18] hover:opacity-95 text-white text-xs font-semibold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#286653] hover:opacity-95 text-white text-xs font-semibold cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Approve Rx
@@ -242,7 +242,7 @@ export default function StoreOrdersPage() {
                         onClick={() =>
                           updateOrderStatus(order.id, "preparing")
                         }
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#1B1A18] text-white text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#286653] text-white text-xs font-semibold cursor-pointer"
                       >
                         Start Preparing
                       </button>
@@ -252,7 +252,7 @@ export default function StoreOrdersPage() {
                       <button
                         type="button"
                         onClick={() => updateOrderStatus(order.id, "packed")}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FAF5DC] border border-[#1B1A18]/50 text-[#1B1A18] text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F4F6F2] border border-[#286653]/50 text-[#202B26] text-xs font-semibold cursor-pointer"
                       >
                         <PackageCheck className="w-3.5 h-3.5" />
                         Mark Packed
@@ -263,13 +263,13 @@ export default function StoreOrdersPage() {
                   {order.status !== "cancelled" &&
                     order.status !== "delivered" && (
                       <div className="flex items-center gap-1.5 w-full sm:w-auto">
-                        <UserCheck className="w-3.5 h-3.5 text-[#6E6A63] shrink-0" />
+                        <UserCheck className="w-3.5 h-3.5 text-[#7B8980] shrink-0" />
                         <select
                           value={order.assignedRiderId ?? ""}
                           onChange={(e) =>
                             assignRider(order.id, e.target.value)
                           }
-                          className="w-full sm:w-auto text-xs px-2.5 py-1.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC] text-[#1B1A18] cursor-pointer"
+                          className="w-full sm:w-auto text-xs px-2.5 py-1.5 rounded-xl border border-[#E4E9E4] bg-[#F4F6F2] text-[#202B26] cursor-pointer"
                         >
                           <option value="">Assign Rider...</option>
                           {riders.map((r) => (

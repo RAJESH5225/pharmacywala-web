@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#FAF5DC",
+  themeColor: "#F4F6F2",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -38,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-[#FAF5DC] text-[#1B1A18]"
+        className="min-h-full flex flex-col bg-[#F4F6F2] text-[#202B26]"
       >
         <PortalProvider>{children}</PortalProvider>
       </body>

@@ -87,19 +87,19 @@ export default function AdminStaffPage() {
       allowedRoles={["owner"]}
     >
       {/* Hardcoded Admin Credential Card */}
-      <div className="bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-[#FFFFFF] rounded-3xl border border-[#E4E9E4] p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="h-11 w-11 rounded-2xl bg-[#FAF5DC] border border-[#EAE5D8] flex items-center justify-center">
-            <Lock className="w-5 h-5 text-[#1B1A18]" />
+          <div className="h-11 w-11 rounded-2xl bg-[#F4F6F2] border border-[#E4E9E4] flex items-center justify-center">
+            <Lock className="w-5 h-5 text-[#202B26]" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-[#1B1A18]">
+            <p className="text-xs font-semibold text-[#202B26]">
               Super Admin Account (Hardcoded)
             </p>
-            <h2 className="text-sm font-bold text-[#1B1A18]">
+            <h2 className="text-sm font-bold text-[#202B26]">
               {ownerAccount?.name} · {ownerAccount?.email}
             </h2>
-            <p className="text-xs text-[#6E6A63]">
+            <p className="text-xs text-[#7B8980]">
               Only the Admin can create staff accounts and change Store Manager
               or Delivery Partner passwords.
             </p>
@@ -109,7 +109,7 @@ export default function AdminStaffPage() {
         <button
           type="button"
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1B1A18] text-white text-xs font-semibold hover:opacity-95 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#286653] text-white text-xs font-semibold hover:opacity-95 cursor-pointer"
         >
           <UserPlus className="w-4 h-4" />
           Add Staff Account
@@ -124,7 +124,7 @@ export default function AdminStaffPage() {
       )}
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-1.5 bg-[#FDFDFC] border border-[#EAE5D8] p-1 rounded-2xl w-full sm:w-fit overflow-x-auto mb-4">
+      <div className="flex items-center gap-1.5 bg-[#FFFFFF] border border-[#E4E9E4] p-1 rounded-2xl w-full sm:w-fit overflow-x-auto mb-4">
         {[
           { id: "all", label: "All Staff" },
           { id: "store_manager", label: "Store Managers (5)" },
@@ -138,8 +138,8 @@ export default function AdminStaffPage() {
             }
             className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition ${
               roleFilter === tab.id
-                ? "bg-[#1B1A18] text-white"
-                : "text-[#6E6A63] hover:text-[#1B1A18]"
+                ? "bg-[#286653] text-white"
+                : "text-[#7B8980] hover:text-[#202B26]"
             }`}
           >
             {tab.label}
@@ -157,23 +157,23 @@ export default function AdminStaffPage() {
           return (
             <div
               key={member.id}
-              className="bg-[#FDFDFC] rounded-2xl border border-[#EAE5D8] p-4 space-y-3"
+              className="bg-[#FFFFFF] rounded-2xl border border-[#E4E9E4] p-4 space-y-3"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="h-10 w-10 rounded-xl bg-[#FAF5DC] border border-[#EAE5D8] flex items-center justify-center shrink-0">
+                  <div className="h-10 w-10 rounded-xl bg-[#F4F6F2] border border-[#E4E9E4] flex items-center justify-center shrink-0">
                     {member.role === "store_manager" ? (
-                      <Store className="w-5 h-5 text-[#1B1A18]" />
+                      <Store className="w-5 h-5 text-[#202B26]" />
                     ) : (
-                      <Truck className="w-5 h-5 text-[#1B1A18]" />
+                      <Truck className="w-5 h-5 text-[#202B26]" />
                     )}
                   </div>
                   <div>
-                    <h3 className="font-bold text-sm text-[#1B1A18]">
+                    <h3 className="font-bold text-sm text-[#202B26]">
                       {member.name}
                     </h3>
-                    <p className="text-xs text-[#6E6A63]">{member.email}</p>
-                    <p className="text-[11px] text-[#6E6A63]">
+                    <p className="text-xs text-[#7B8980]">{member.email}</p>
+                    <p className="text-[11px] text-[#7B8980]">
                       {member.phone} ·{" "}
                       {store ? `${store.name} (${store.code})` : "Unassigned"}
                     </p>
@@ -185,7 +185,7 @@ export default function AdminStaffPage() {
                   onClick={() => toggleStaffActive(member.id)}
                   className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
                     member.active
-                      ? "bg-[#FAF5DC] text-[#1B1A18] border border-[#EAE5D8]"
+                      ? "bg-[#F4F6F2] text-[#202B26] border border-[#E4E9E4]"
                       : "bg-red-50 text-red-700 border border-red-200"
                   }`}
                 >
@@ -193,11 +193,11 @@ export default function AdminStaffPage() {
                 </button>
               </div>
 
-              <div className="bg-[#FAF5DC]/70 border border-[#EAE5D8] rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="bg-[#F4F6F2]/70 border border-[#E4E9E4] rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2">
-                  <KeyRound className="w-3.5 h-3.5 text-[#1B1A18]" />
-                  <span className="text-[#6E6A63]">Password:</span>
-                  <span className="font-mono font-semibold text-[#1B1A18]">
+                  <KeyRound className="w-3.5 h-3.5 text-[#202B26]" />
+                  <span className="text-[#7B8980]">Password:</span>
+                  <span className="font-mono font-semibold text-[#202B26]">
                     {visible ? member.password : "••••••••"}
                   </span>
                   <button
@@ -208,7 +208,7 @@ export default function AdminStaffPage() {
                         [member.id]: !prev[member.id],
                       }))
                     }
-                    className="text-[#6E6A63] hover:text-[#1B1A18] cursor-pointer"
+                    className="text-[#7B8980] hover:text-[#202B26] cursor-pointer"
                   >
                     {visible ? (
                       <EyeOff className="w-3.5 h-3.5" />
@@ -224,7 +224,7 @@ export default function AdminStaffPage() {
                     setEditingStaffId(isEditing ? null : member.id);
                     setNewPassword("");
                   }}
-                  className="text-xs font-bold text-[#1B1A18] hover:underline cursor-pointer"
+                  className="text-xs font-bold text-[#202B26] hover:underline cursor-pointer"
                 >
                   {isEditing ? "Cancel" : "Change Password"}
                 </button>
@@ -237,13 +237,13 @@ export default function AdminStaffPage() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="New password (min 6 chars)"
-                    className="flex-1 px-3 py-2 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-xs text-[#1B1A18]"
+                    className="flex-1 px-3 py-2 rounded-xl border border-[#E4E9E4] bg-[#F4F6F2]/50 text-xs text-[#202B26]"
                   />
                   <button
                     type="button"
                     disabled={newPassword.trim().length < 6}
                     onClick={() => handleSavePassword(member.id, member.name)}
-                    className="px-3.5 py-2 rounded-xl bg-[#1B1A18] text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-[#286653] text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
                   >
                     Save
                   </button>
@@ -257,15 +257,15 @@ export default function AdminStaffPage() {
       {/* Add Staff Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-[#FDFDFC] rounded-3xl max-w-md w-full p-6 border border-[#EAE5D8]">
+          <div className="bg-[#FFFFFF] rounded-3xl max-w-md w-full p-6 border border-[#E4E9E4]">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-base text-[#1B1A18]">
+              <h3 className="font-bold text-base text-[#202B26]">
                 Create Staff Account
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="p-1.5 rounded-full bg-[#FAF5DC] border border-[#EAE5D8] cursor-pointer"
+                className="p-1.5 rounded-full bg-[#F4F6F2] border border-[#E4E9E4] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -276,7 +276,7 @@ export default function AdminStaffPage() {
                 placeholder="Full Name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E9E4] bg-[#F4F6F2]/50 text-[#202B26]"
               />
               <input
                 type="email"
@@ -284,14 +284,14 @@ export default function AdminStaffPage() {
                 placeholder="Email ID (e.g. ravi@pharmacywala.in)"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E9E4] bg-[#F4F6F2]/50 text-[#202B26]"
               />
               <input
                 required
                 placeholder="Phone (+91 XXXXX XXXXX)"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E9E4] bg-[#F4F6F2]/50 text-[#202B26]"
               />
               <div className="grid grid-cols-2 gap-2.5">
                 <select
@@ -299,7 +299,7 @@ export default function AdminStaffPage() {
                   onChange={(e) =>
                     setRole(e.target.value as "store_manager" | "delivery")
                   }
-                  className="px-3 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
+                  className="px-3 py-2.5 rounded-xl border border-[#E4E9E4] bg-[#F4F6F2]/50 text-[#202B26]"
                 >
                   <option value="store_manager">Store Manager</option>
                   <option value="delivery">Delivery Partner</option>
@@ -307,7 +307,7 @@ export default function AdminStaffPage() {
                 <select
                   value={storeId}
                   onChange={(e) => setStoreId(e.target.value)}
-                  className="px-3 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
+                  className="px-3 py-2.5 rounded-xl border border-[#E4E9E4] bg-[#F4F6F2]/50 text-[#202B26]"
                 >
                   {stores.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -322,11 +322,11 @@ export default function AdminStaffPage() {
                 placeholder="Initial Password (min 6 chars)"
                 value={initPassword}
                 onChange={(e) => setInitPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E9E4] bg-[#F4F6F2]/50 text-[#202B26]"
               />
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#1B1A18] text-white font-semibold hover:opacity-95 flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-3 rounded-xl bg-[#286653] text-white font-semibold hover:opacity-95 flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Create Account

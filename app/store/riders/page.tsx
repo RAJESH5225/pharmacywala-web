@@ -88,15 +88,15 @@ export default function StoreRidersPage() {
       allowedRoles={["store_manager", "owner"]}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h2 className="text-sm font-bold text-[#1B1A18] flex items-center gap-2">
-          <Truck className="w-4 h-4 text-[#1B1A18]" />
+        <h2 className="text-sm font-bold text-[#202B26] flex items-center gap-2">
+          <Truck className="w-4 h-4 text-[#202B26]" />
           Store Delivery Boys ({storeRiders.length})
         </h2>
 
         <button
           type="button"
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1B1A18] text-white text-xs font-semibold hover:opacity-95 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#286653] text-white text-xs font-semibold hover:opacity-95 cursor-pointer"
         >
           <UserPlus className="w-4 h-4" />
           Add Delivery Boy
@@ -112,22 +112,22 @@ export default function StoreRidersPage() {
 
       {/* COD Cash Handovers from Delivery Boys */}
       {storeSettlements.length > 0 && (
-        <section className="bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-5 mb-6">
-          <h3 className="text-sm font-bold text-[#1B1A18] mb-3 flex items-center gap-2">
-            <Wallet className="w-4 h-4 text-[#1B1A18]" />
+        <section className="bg-[#FFFFFF] rounded-3xl border border-[#E4E9E4] p-5 mb-6">
+          <h3 className="text-sm font-bold text-[#202B26] mb-3 flex items-center gap-2">
+            <Wallet className="w-4 h-4 text-[#202B26]" />
             COD Cash Handovers ({storeSettlements.length})
           </h3>
           <div className="space-y-2.5">
             {storeSettlements.map((st) => (
               <div
                 key={st.id}
-                className="rounded-2xl bg-[#FAF5DC]/70 border border-[#EAE5D8] p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs"
+                className="rounded-2xl bg-[#F4F6F2]/70 border border-[#E4E9E4] p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs"
               >
                 <div>
-                  <span className="font-bold text-sm text-[#1B1A18]">
+                  <span className="font-bold text-sm text-[#202B26]">
                     {st.riderName} — ₹{st.amount}
                   </span>
-                  <p className="text-[#6E6A63]">
+                  <p className="text-[#7B8980]">
                     Orders: {st.orderNumbers.join(", ")} · Submitted{" "}
                     {st.submittedAt}
                   </p>
@@ -136,7 +136,7 @@ export default function StoreRidersPage() {
                   <button
                     type="button"
                     onClick={() => verifyCodSettlement(st.id)}
-                    className="px-4 py-2 rounded-xl bg-[#1B1A18] text-white font-semibold hover:opacity-95 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#286653] text-white font-semibold hover:opacity-95 cursor-pointer"
                   >
                     Verify &amp; Settle Cash
                   </button>
@@ -152,7 +152,7 @@ export default function StoreRidersPage() {
       )}
 
       {storeRiders.length === 0 ? (
-        <div className="bg-[#FDFDFC] rounded-3xl border border-[#EAE5D8] p-10 text-center text-sm text-[#6E6A63]">
+        <div className="bg-[#FFFFFF] rounded-3xl border border-[#E4E9E4] p-10 text-center text-sm text-[#7B8980]">
           No delivery boys registered for {activeStore?.name} yet. Click{" "}
           <strong>Add Delivery Boy</strong> to register one.
         </div>
@@ -164,19 +164,19 @@ export default function StoreRidersPage() {
             return (
               <div
                 key={rider.id}
-                className="bg-[#FDFDFC] rounded-2xl border border-[#EAE5D8] p-4 space-y-3"
+                className="bg-[#FFFFFF] rounded-2xl border border-[#E4E9E4] p-4 space-y-3"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-xl bg-[#FAF5DC] border border-[#EAE5D8] flex items-center justify-center shrink-0">
-                      <Truck className="w-5 h-5 text-[#1B1A18]" />
+                    <div className="h-10 w-10 rounded-xl bg-[#F4F6F2] border border-[#E4E9E4] flex items-center justify-center shrink-0">
+                      <Truck className="w-5 h-5 text-[#202B26]" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-sm text-[#1B1A18]">
+                      <h3 className="font-bold text-sm text-[#202B26]">
                         {rider.name}
                       </h3>
-                      <p className="text-xs text-[#6E6A63]">{rider.email}</p>
-                      <p className="text-[11px] text-[#6E6A63]">
+                      <p className="text-xs text-[#7B8980]">{rider.email}</p>
+                      <p className="text-[11px] text-[#7B8980]">
                         {rider.phone} · {rider.isOnline ? "Online" : "Offline"}
                       </p>
                     </div>
@@ -187,7 +187,7 @@ export default function StoreRidersPage() {
                     onClick={() => toggleStaffActive(rider.id)}
                     className={`px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
                       rider.active
-                        ? "bg-[#FAF5DC] text-[#1B1A18] border border-[#EAE5D8]"
+                        ? "bg-[#F4F6F2] text-[#202B26] border border-[#E4E9E4]"
                         : "bg-red-50 text-red-700 border border-red-200"
                     }`}
                   >
@@ -195,11 +195,11 @@ export default function StoreRidersPage() {
                   </button>
                 </div>
 
-                <div className="bg-[#FAF5DC]/70 border border-[#EAE5D8] rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="bg-[#F4F6F2]/70 border border-[#E4E9E4] rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2">
-                    <KeyRound className="w-3.5 h-3.5 text-[#1B1A18]" />
-                    <span className="text-[#6E6A63]">Password:</span>
-                    <span className="font-mono font-semibold text-[#1B1A18]">
+                    <KeyRound className="w-3.5 h-3.5 text-[#202B26]" />
+                    <span className="text-[#7B8980]">Password:</span>
+                    <span className="font-mono font-semibold text-[#202B26]">
                       {visible ? rider.password : "••••••••"}
                     </span>
                     <button
@@ -210,7 +210,7 @@ export default function StoreRidersPage() {
                           [rider.id]: !prev[rider.id],
                         }))
                       }
-                      className="text-[#6E6A63] hover:text-[#1B1A18] cursor-pointer"
+                      className="text-[#7B8980] hover:text-[#202B26] cursor-pointer"
                     >
                       {visible ? (
                         <EyeOff className="w-3.5 h-3.5" />
@@ -226,7 +226,7 @@ export default function StoreRidersPage() {
                       setEditingRiderId(isEditing ? null : rider.id);
                       setNewPassword("");
                     }}
-                    className="text-xs font-bold text-[#1B1A18] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#202B26] hover:underline cursor-pointer"
                   >
                     {isEditing ? "Cancel" : "Change Password"}
                   </button>
@@ -239,13 +239,13 @@ export default function StoreRidersPage() {
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="New password (min 6 chars)"
-                      className="flex-1 px-3 py-2 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-xs text-[#1B1A18]"
+                      className="flex-1 px-3 py-2 rounded-xl border border-[#E4E9E4] bg-[#F4F6F2]/50 text-xs text-[#202B26]"
                     />
                     <button
                       type="button"
                       disabled={newPassword.trim().length < 6}
                       onClick={() => handleSavePassword(rider.id, rider.name)}
-                      className="px-3.5 py-2 rounded-xl bg-[#1B1A18] text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-[#286653] text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
                     >
                       Save
                     </button>
@@ -259,20 +259,20 @@ export default function StoreRidersPage() {
 
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-[#FDFDFC] rounded-3xl max-w-md w-full p-6 border border-[#EAE5D8]">
+          <div className="bg-[#FFFFFF] rounded-3xl max-w-md w-full p-6 border border-[#E4E9E4]">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="font-bold text-base text-[#1B1A18]">
+                <h3 className="font-bold text-base text-[#202B26]">
                   Add Delivery Boy
                 </h3>
-                <p className="text-xs text-[#6E6A63]">
+                <p className="text-xs text-[#7B8980]">
                   Assigned to {activeStore?.name} ({activeStore?.code})
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="p-1.5 rounded-full bg-[#FAF5DC] border border-[#EAE5D8] cursor-pointer"
+                className="p-1.5 rounded-full bg-[#F4F6F2] border border-[#E4E9E4] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -283,7 +283,7 @@ export default function StoreRidersPage() {
                 placeholder="Delivery Boy Name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E9E4] bg-[#F4F6F2]/50 text-[#202B26]"
               />
               <input
                 type="email"
@@ -291,14 +291,14 @@ export default function StoreRidersPage() {
                 placeholder="Email ID (e.g. amit.delivery@pharmacywala.in)"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E9E4] bg-[#F4F6F2]/50 text-[#202B26]"
               />
               <input
                 required
                 placeholder="Phone (+91 XXXXX XXXXX)"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E9E4] bg-[#F4F6F2]/50 text-[#202B26]"
               />
               <input
                 required
@@ -306,11 +306,11 @@ export default function StoreRidersPage() {
                 placeholder="Login Password (min 6 chars)"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5D8] bg-[#FAF5DC]/50 text-[#1B1A18]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4E9E4] bg-[#F4F6F2]/50 text-[#202B26]"
               />
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#1B1A18] text-white font-semibold hover:opacity-95 flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-3 rounded-xl bg-[#286653] text-white font-semibold hover:opacity-95 flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Register Delivery Boy

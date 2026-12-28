@@ -31,7 +31,7 @@ export default function StoreDashboardPage() {
   return (
     <PortalShell
       title="Shop Dashboard"
-      subtitle="Overview of your assigned PharmacyWala store"
+      subtitle="Overview of your assigned PHARMACYWALA'S store"
       allowedRoles={["store_manager", "owner"]}
     >
       {/* Shop Profile Card */}

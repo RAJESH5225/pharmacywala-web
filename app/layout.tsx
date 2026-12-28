@@ -14,9 +14,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PharmacyWala — Admin, Store & Delivery Portal",
+  title: "PHARMACYWALA'S — Admin, Store & Delivery Portal",
   description:
-    "Role-based operations portal for PharmacyWala owners, store managers, and delivery partners.",
+    "Role-based operations portal for PHARMACYWALA'S owners, store managers, and delivery partners.",
+  icons: {
+    icon: "/icons/icon.webp",
+    apple: "/icons/icon.webp",
+  },
 };
 
 export const viewport: Viewport = {

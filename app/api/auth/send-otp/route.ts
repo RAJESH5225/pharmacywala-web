@@ -22,7 +22,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "No active PharmacyWala staff account found for this email. Use one of the demo staff accounts below.",
+            "No active PHARMACYWALA'S staff account found for this email. Use one of the demo staff accounts below.",
         },
         { status: 404 }
       );
@@ -34,15 +34,15 @@ export async function POST(request: Request) {
     if (apiKey) {
       const resend = new Resend(apiKey);
       const from =
-        process.env.RESEND_FROM_EMAIL ?? "PharmacyWala <onboarding@resend.dev>";
+        process.env.RESEND_FROM_EMAIL ?? "PHARMACYWALA'S <onboarding@resend.dev>";
 
       const { error } = await resend.emails.send({
         from,
         to: [email],
-        subject: `${otp} is your PharmacyWala verification code`,
+        subject: `${otp} is your PHARMACYWALA'S verification code`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 16px;">
-            <h2 style="color: #181920; margin: 0 0 8px;">PharmacyWala Staff Portal</h2>
+            <h2 style="color: #181920; margin: 0 0 8px;">PHARMACYWALA'S Staff Portal</h2>
             <p style="color: #475569; font-size: 14px; margin: 0 0 20px;">
               Hi ${staff.name}, use the 6-digit code below to sign in to your <strong>${staff.role.replace("_", " ")}</strong> account:
             </p>

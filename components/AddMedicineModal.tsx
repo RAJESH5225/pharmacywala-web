@@ -104,7 +104,7 @@ export function AddMedicineModal({
             <p className="text-xs text-[#7B8980]">
               {targetStore
                 ? `Adding stock for ${targetStore.name} (${targetStore.code})`
-                : "Adds to master catalogue with initial stock for all 5 stores"}
+                : `Adds to master catalogue with initial stock for all ${stores.length} stores`}
             </p>
           </div>
           <button
@@ -253,7 +253,7 @@ export function AddMedicineModal({
           >
             {targetStore
               ? `Add Medicine to ${targetStore.name}`
-              : "Save to All 5 Stores"}
+              : `Save to All ${stores.length} Stores`}
           </button>
         </form>
       </div>

@@ -127,7 +127,10 @@ export default function AdminStaffPage() {
       <div className="flex items-center gap-1.5 bg-[#FFFFFF] border border-[#E4E9E4] p-1 rounded-2xl w-full sm:w-fit overflow-x-auto mb-4">
         {[
           { id: "all", label: "All Staff" },
-          { id: "store_manager", label: "Store Managers (5)" },
+          {
+            id: "store_manager",
+            label: `Store Managers (${staff.filter((s) => s.role === "store_manager").length})`,
+          },
           { id: "delivery", label: "Delivery Partners" },
         ].map((tab) => (
           <button
@@ -311,7 +314,7 @@ export default function AdminStaffPage() {
                 >
                   {stores.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name.replace("PharmacyWala ", "")}
+                      {s.name.replace("PHARMACYWALA'S ", "")}
                     </option>
                   ))}
                 </select>

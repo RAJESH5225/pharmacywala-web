@@ -182,7 +182,7 @@ export default function DeliveryAppPage() {
   return (
     <div className="min-h-screen bg-[#F4F6F2] text-[#202B26] flex flex-col w-full max-w-md md:max-w-3xl lg:max-w-6xl mx-auto relative">
       {/* Responsive App Top Bar (Mobile App Header -> Desktop Inline Tab Bar) */}
-      <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur border-b border-[#E4E9E4] px-4 sm:px-6 py-3 flex items-center justify-between gap-3 lg:rounded-b-3xl lg:border-x">
+      <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur border-b border-x border-[#E4E9E4] rounded-b-2xl sm:rounded-b-3xl shadow-[0_6px_20px_rgba(32,43,38,0.08)] px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="relative h-10 w-10 rounded-full bg-[#286653] text-[#FFFFFF] flex items-center justify-center font-bold text-xs shrink-0">
             {initials}
@@ -638,7 +638,7 @@ export default function DeliveryAppPage() {
       </main>
 
       {/* Native Mobile Bottom Navigation Bar (hidden on PC) */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 max-w-md md:max-w-3xl mx-auto bg-[#FFFFFF]/95 backdrop-blur border-t border-[#E4E9E4] grid grid-cols-3 px-2 py-1.5">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 max-w-md md:max-w-3xl mx-auto bg-[#FFFFFF]/95 backdrop-blur border-t border-x border-[#E4E9E4] rounded-t-2xl shadow-[0_-6px_20px_rgba(32,43,38,0.08)] grid grid-cols-3 px-2 py-1.5">
         <button
           type="button"
           onClick={() => setActiveTab("tasks")}

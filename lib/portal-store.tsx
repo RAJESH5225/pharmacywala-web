@@ -87,7 +87,7 @@ interface PortalContextValue extends PortalState {
   resetDemoData: () => void;
 }
 
-const STORAGE_KEY = "pharmacywala_portal_v4";
+const STORAGE_KEY = "pharmacywala_portal_v6";
 
 const DEFAULT_STATE: PortalState = {
   session: null,
@@ -172,7 +172,7 @@ const STATUS_NOTIFICATION_TEXT: Record<OrderStatus, string> = {
   assigned: "A delivery partner has been assigned to your order.",
   picked_up: "Your order has been picked up from the pharmacy.",
   out_for_delivery: "Your order is out for delivery!",
-  delivered: "Your order has been delivered. Thank you for choosing PharmacyWala!",
+  delivered: "Your order has been delivered. Thank you for choosing PHARMACYWALA'S!",
   cancelled: "Your order was cancelled.",
 };
 
@@ -817,7 +817,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Hook to access the PharmacyWala portal state and actions. */
+/** Hook to access the PHARMACYWALA'S portal state and actions. */
 export function usePortal() {
   const ctx = useContext(PortalContext);
   if (!ctx) {

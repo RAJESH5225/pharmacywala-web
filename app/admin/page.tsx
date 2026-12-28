@@ -148,7 +148,7 @@ export default function AdminDashboardPage() {
   return (
     <PortalShell
       title="Owner Dashboard — Jaipur"
-      subtitle="5-Store Analytics, Store Performance & Operations Overview"
+      subtitle={`${stores.length}-Store Analytics, Store Performance & Operations Overview`}
       allowedRoles={["owner"]}
     >
       {/* Top KPI Cards */}
@@ -156,7 +156,7 @@ export default function AdminDashboardPage() {
         <div className="bg-[#FFFFFF] rounded-2xl border border-[#E4E9E4] p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-[#7B8980]">
-              Combined Revenue (5 Stores)
+              Combined Revenue ({stores.length} Stores)
             </span>
             <span className="h-8 w-8 rounded-full bg-[#F4F6F2] border border-[#E4E9E4] flex items-center justify-center">
               <IndianRupee className="w-4 h-4 text-[#202B26]" />
@@ -200,7 +200,7 @@ export default function AdminDashboardPage() {
             {stats.lowStockAlerts}
           </p>
           <p className="text-[11px] text-[#E6A23C] font-semibold mt-1">
-            Across PW-BLR-01 to 05
+            Across {stores.length} Jaipur stores
           </p>
         </div>
 
@@ -230,7 +230,7 @@ export default function AdminDashboardPage() {
               <span className="h-8 w-8 rounded-xl bg-[#F4F6F2] border border-[#E4E9E4] flex items-center justify-center">
                 <BarChart3 className="w-4 h-4 text-[#202B26]" />
               </span>
-              Sales Analytics (All 5 Stores)
+              Sales Analytics (All {stores.length} Stores)
             </h2>
             <p className="text-xs text-[#7B8980] mt-0.5">
               Tap or hover any point to inspect Razorpay vs COD breakdown
@@ -561,7 +561,7 @@ export default function AdminDashboardPage() {
                 <div key={s.id} className="space-y-1">
                   <div className="flex justify-between text-[11px]">
                     <span className="font-semibold text-[#202B26] truncate pr-2">
-                      {s.name.replace("PharmacyWala ", "")}
+                      {s.name.replace("PHARMACYWALA'S ", "")}
                     </span>
                     <span className="text-[#7B8980] tabular-nums shrink-0">
                       ₹{s.todayRevenue.toLocaleString("en-IN")} ({pct}%)
@@ -591,11 +591,11 @@ export default function AdminDashboardPage() {
               <Package className="w-5 h-5 text-[#202B26]" />
             </div>
             <h2 className="text-base font-bold text-[#202B26]">
-              Manage 5-Store Inventory
+              Manage Store Inventory
             </h2>
             <p className="text-xs text-[#7B8980] mt-1">
               Add medicines with photo, description &amp; salt details, adjust
-              stock across all 5 stores, and manage lab tests.
+              stock across all {stores.length} stores, and manage lab tests.
             </p>
           </div>
           <div className="mt-5 pt-4 border-t border-[#E4E9E4] flex items-center justify-between text-xs font-bold text-[#202B26]">
@@ -653,12 +653,12 @@ export default function AdminDashboardPage() {
         </Link>
       </div>
 
-      {/* PharmacyWala Stores */}
+      {/* PHARMACYWALA'S Stores */}
       <section>
         <div className="flex items-center justify-between gap-2 mb-3">
           <h2 className="text-sm font-bold text-[#202B26] flex items-center gap-2">
             <Store className="w-4 h-4 text-[#202B26]" />
-            PharmacyWala Stores ({stores.length})
+            PHARMACYWALA&apos;S Stores ({stores.length})
           </h2>
           <button
             type="button"
@@ -750,7 +750,7 @@ export default function AdminDashboardPage() {
                 />
                 <input
                   required
-                  placeholder="PW-BLR-06"
+                  placeholder="PW-JPR-04"
                   value={storeCode}
                   onChange={(e) => setStoreCode(e.target.value)}
                   className="px-3 py-2.5 rounded-xl border border-[#E4E9E4] bg-[#F4F6F2] text-[#202B26]"

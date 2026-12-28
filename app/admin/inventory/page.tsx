@@ -99,8 +99,8 @@ export default function AdminInventoryPage() {
 
   return (
     <PortalShell
-      title="Master Catalogue & 5-Store Inventory"
-      subtitle="Manage medicines, salt details, lab tests, and stock across PW-BLR-01 to 05"
+      title="Master Catalogue & Multi-Store Inventory"
+      subtitle={`Manage medicines, salt details, lab tests, and stock across ${stores.length} stores`}
       allowedRoles={["owner"]}
     >
       <section className="bg-[#FFFFFF] rounded-3xl border border-[#E4E9E4] p-5">
@@ -285,7 +285,7 @@ export default function AdminInventoryPage() {
                             }`}
                           >
                             <span className="text-[11px] font-semibold truncate mr-1">
-                              {s.name.replace("PharmacyWala ", "")}
+                              {s.name.replace("PHARMACYWALA'S ", "")}
                             </span>
                             <div className="inline-flex items-center gap-1 shrink-0">
                               <button
@@ -329,7 +329,7 @@ export default function AdminInventoryPage() {
                   {stores.map((s) => (
                     <th key={s.id} className="py-3 px-2 text-center">
                       <span className="block text-[#202B26]">
-                        {s.name.replace("PharmacyWala ", "")}
+                        {s.name.replace("PHARMACYWALA'S ", "")}
                       </span>
                       <span className="text-[10px] font-normal text-[#7B8980]">
                         {s.code}
@@ -455,7 +455,7 @@ export default function AdminInventoryPage() {
                   <th className="py-3 px-3">TAT</th>
                   {stores.map((s) => (
                     <th key={s.id} className="py-3 px-2 text-center text-[#202B26]">
-                      {s.name.replace("PharmacyWala ", "")}
+                      {s.name.replace("PHARMACYWALA'S ", "")}
                     </th>
                   ))}
                 </tr>

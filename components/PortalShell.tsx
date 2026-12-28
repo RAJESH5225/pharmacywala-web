@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Building2,
+  ChevronDown,
   ClipboardList,
   FileSpreadsheet,
   LayoutDashboard,
@@ -66,6 +67,8 @@ export function PortalShell({
   const pathname = usePathname();
   const router = useRouter();
   const { session, hydrated, logout, resetDemoData } = usePortal();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (hydrated && !session) {
@@ -73,7 +76,19 @@ export function PortalShell({
     }
   }, [hydrated, session, router]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [menuOpen]);
+
   const handleLogout = () => {
+    setMenuOpen(false);
     logout();
     router.replace("/login");
   };
@@ -88,6 +103,18 @@ export function PortalShell({
 
   const isForbidden = !allowedRoles.includes(session.role);
   const navItems = ROLE_NAV[session.role];
+  const initials = session.name
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  const roleLabel =
+    session.role === "owner"
+      ? "Owner"
+      : session.role === "store_manager"
+        ? "Manager"
+        : "Delivery";
 
   return (
     <div className="min-h-screen bg-[#F4F6F2] text-[#202B26] flex flex-col">
@@ -96,9 +123,14 @@ export function PortalShell({
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 lg:flex-initial">
             <Link
               href={getHomeForRole(session.role)}
-              className="h-9 w-9 sm:h-10 sm:w-10 rounded-2xl bg-[#286653] text-white flex items-center justify-center font-bold text-xs sm:text-sm shrink-0"
+              className="h-9 w-9 sm:h-10 sm:w-10 rounded-2xl overflow-hidden border border-[#E4E9E4] bg-[#FFFFFF] flex items-center justify-center shrink-0"
             >
-              PW
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/icons/icon.webp"
+                alt="PHARMACYWALA'S"
+                className="h-full w-full object-cover"
+              />
             </Link>
             <div className="min-w-0">
               <h1 className="text-sm sm:text-lg font-bold text-[#202B26] leading-tight truncate">
@@ -110,31 +142,70 @@ export function PortalShell({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 lg:order-3 shrink-0">
-            <div className="hidden md:flex flex-col items-end mr-1">
-              <span className="text-xs font-semibold text-[#202B26]">
+          <div
+            ref={menuRef}
+            className="relative flex items-center lg:order-3 shrink-0"
+          >
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-full bg-[#F4F6F2] border border-[#E4E9E4] hover:border-[#286653] transition cursor-pointer"
+            >
+              <span className="h-7 w-7 rounded-full bg-[#286653] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                {initials}
+              </span>
+              <span className="hidden sm:inline text-xs font-semibold text-[#202B26] max-w-[110px] truncate">
                 {session.name}
               </span>
-              <span className="text-[11px] text-[#7B8980] capitalize">
-                {session.role.replace("_", " ")} · {session.email}
+              <span className="hidden md:inline-block px-2 py-0.5 rounded-full bg-[#E5EEE7] text-[#286653] text-[10px] font-bold">
+                {roleLabel}
               </span>
-            </div>
-            <button
-              type="button"
-              onClick={resetDemoData}
-              title="Reset demo data"
-              className="p-2 rounded-full bg-[#F4F6F2] border border-[#E4E9E4] text-[#202B26] hover:bg-[#E4E9E4] transition cursor-pointer"
-            >
-              <RotateCcw className="w-4 h-4" />
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-[#7B8980] transition-transform ${
+                  menuOpen ? "rotate-180" : ""
+                }`}
+              />
             </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full bg-[#F4F6F2] border border-[#E4E9E4] hover:bg-[#286653] hover:text-white text-xs font-semibold text-[#202B26] transition cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Sign Out</span>
-            </button>
+
+            {menuOpen && (
+              <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-[#FFFFFF] border border-[#E4E9E4] shadow-lg p-2 z-50">
+                <div className="px-3 py-2.5 border-b border-[#E4E9E4]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#202B26] truncate">
+                      {session.name}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-[#E5EEE7] text-[#286653] text-[10px] font-bold shrink-0">
+                      {roleLabel}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#7B8980] truncate mt-0.5">
+                    {session.email}
+                  </p>
+                </div>
+
+                <div className="pt-1.5 space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetDemoData();
+                      setMenuOpen(false);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#202B26] hover:bg-[#F4F6F2] transition cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 text-[#7B8980]" />
+                    <span>Reset Demo Data</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#D65D59] hover:bg-[#D65D59]/10 transition cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           <nav

@@ -21,7 +21,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#F4F6F2] text-sm text-[#7B8980]">
-      Loading PharmacyWala Portal...
+      Loading PHARMACYWALA&apos;S Portal...
     </div>
   );
 }

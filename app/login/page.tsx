@@ -146,9 +146,10 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F6F2] flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[#FFFFFF] rounded-3xl border border-[#E4E9E4] shadow-sm p-6 sm:p-8">
-        <div className="flex items-center gap-3 mb-5">
+    <div className="min-h-dvh bg-[#F4F6F2] flex items-center justify-center p-3 sm:p-4">
+      <div className="w-full max-w-md bg-[#FFFFFF] rounded-2xl sm:rounded-3xl border border-[#E4E9E4] shadow-sm p-5 sm:p-8">
+        <div>
+        <div className="flex items-center gap-3 mb-4 sm:mb-5">
           <div className="h-11 w-11 rounded-2xl overflow-hidden border border-[#E4E9E4] bg-[#FFFFFF] flex items-center justify-center shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -175,11 +176,10 @@ export default function LoginPage() {
               setAuthMode("password");
               setErrorMsg(null);
             }}
-            className={`py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
-              authMode === "password"
-                ? "bg-[#286653] text-white"
-                : "text-[#7B8980] hover:text-[#202B26]"
-            }`}
+            className={`py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${authMode === "password"
+              ? "bg-[#286653] text-white"
+              : "text-[#7B8980] hover:text-[#202B26]"
+              }`}
           >
             Email &amp; Password
           </button>
@@ -190,11 +190,10 @@ export default function LoginPage() {
               setStep("email");
               setErrorMsg(null);
             }}
-            className={`py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
-              authMode === "otp"
-                ? "bg-[#286653] text-white"
-                : "text-[#7B8980] hover:text-[#202B26]"
-            }`}
+            className={`py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${authMode === "otp"
+              ? "bg-[#286653] text-white"
+              : "text-[#7B8980] hover:text-[#202B26]"
+              }`}
           >
             Resend Email OTP
           </button>
@@ -410,16 +409,14 @@ export default function LoginPage() {
             </div>
           </form>
         )}
+        </div>
 
-        <div className="mt-7 pt-5 border-t border-[#E4E9E4]">
-          <p className="text-xs font-semibold text-[#7B8980] uppercase tracking-wider mb-3">
-            Quick Fill Credentials (Click to Populate)
-          </p>
+        <div className="mt-4 pt-4 sm:mt-6 sm:pt-5 border-t border-[#E4E9E4]">
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => fillDemoCredentials("owner")}
-              className="flex flex-col items-center gap-1 p-2.5 rounded-2xl bg-[#F4F6F2] border border-[#E4E9E4] hover:border-[#286653] transition text-center cursor-pointer"
+              className="flex flex-col items-center gap-1 p-2.5 rounded-2xl bg-[#F4F6F2] border border-[#E4E9E4] shadow-[0_4px_12px_rgba(32,43,38,0.08)] hover:shadow-[0_6px_16px_rgba(40,102,83,0.14)] hover:border-[#286653] active:translate-y-0.5 transition text-center cursor-pointer"
             >
               <Building2 className="w-4 h-4 text-[#202B26]" />
               <span className="text-xs font-semibold text-[#202B26]">Admin</span>
@@ -428,7 +425,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => fillDemoCredentials("store_manager")}
-              className="flex flex-col items-center gap-1 p-2.5 rounded-2xl bg-[#F4F6F2] border border-[#E4E9E4] hover:border-[#286653] transition text-center cursor-pointer"
+              className="flex flex-col items-center gap-1 p-2.5 rounded-2xl bg-[#F4F6F2] border border-[#E4E9E4] shadow-[0_4px_12px_rgba(32,43,38,0.08)] hover:shadow-[0_6px_16px_rgba(40,102,83,0.14)] hover:border-[#286653] active:translate-y-0.5 transition text-center cursor-pointer"
             >
               <Store className="w-4 h-4 text-[#202B26]" />
               <span className="text-xs font-semibold text-[#202B26]">
@@ -439,7 +436,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => fillDemoCredentials("delivery")}
-              className="flex flex-col items-center gap-1 p-2.5 rounded-2xl bg-[#F4F6F2] border border-[#E4E9E4] hover:border-[#286653] transition text-center cursor-pointer"
+              className="flex flex-col items-center gap-1 p-2.5 rounded-2xl bg-[#F4F6F2] border border-[#E4E9E4] shadow-[0_4px_12px_rgba(32,43,38,0.08)] hover:shadow-[0_6px_16px_rgba(40,102,83,0.14)] hover:border-[#286653] active:translate-y-0.5 transition text-center cursor-pointer"
             >
               <Truck className="w-4 h-4 text-[#202B26]" />
               <span className="text-xs font-semibold text-[#202B26]">
